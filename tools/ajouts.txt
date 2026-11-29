@@ -1,1 +1,67 @@
-rapfr|Ino Casablanca
+y80fr|Peter et Sloane
+y80fr|Elsa
+y80fr|Licence IV
+y80fr|Jean-Pierre François
+y80fr|François Feldman
+y80fr|Cookie Dingler
+y80fr|Philippe Lafontaine
+y80fr|Stéphanie
+y80fr|Les Forbans
+y80fr|Axel Bauer
+y80fr|Zouk Machine
+y80fr|La Compagnie Créole
+y80fr|Kaoma
+y80fr|Pauline Ester
+y80fr|Jean Schultheis
+y80fr|Yves Duteil
+y80fr|Charlélie Couture
+y80fr|Corynne Charby
+y80fr|Sabine Paturel
+y80fr|Jean-Patrick Capdevielle
+y80fr|Herbert Léonard
+y80fr|David et Jonathan
+y80fr|Émile et Images
+y80fr|Muriel Dacq
+y80fr|Les Avions
+y80fr|Sapho
+y80fr|Viktor Lazlo
+y80fr|Rose Laurens
+y80fr|Dorothée
+y80fr|Chagrin d'Amour
+y90fr|Fredericks Goldman Jones
+y90fr|Stephan Eicher
+y90fr|Ministère A.M.E.R.
+y90fr|Étienne de Crécy
+y90fr|Stardust
+y90fr|Benjamin Diamond
+y90fr|Allan Théo
+y90fr|Elsa
+y90fr|Dorothée
+y90fr|Les Inconnus
+y90fr|Gérald de Palmas
+y90fr|Assia
+y90fr|Jordy
+y90fr|Lagaf'
+y90fr|Bruno Pelletier
+y90fr|Daniel Lévi
+y90fr|Dany Brillant
+y90fr|Khaled
+y90fr|Faudel
+y90fr|Rachid Taha
+y90fr|Cheb Mami
+y2000fr|Vincent Delerm
+y2000fr|Faf Larage
+y2000fr|Fatal Bazooka
+y2000fr|Mickaël Miro
+y2000fr|Gérald de Palmas
+y2000fr|Les Fatals Picards
+y2000fr|Priscilla
+y2000fr|Élodie Frégé
+y2000fr|Anggun
+y2000fr|Wallen
+y2000fr|Bisso Na Bisso
+y2000fr|Kamini
+y2000fr|Yelle
+y2000fr|Mademoiselle K
+y2000fr|Pony Pony Run Run
+y2000fr|Coeur de Pirate

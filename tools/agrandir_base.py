@@ -7,7 +7,7 @@ from construire_base import get, top
 raw=json.load(open('raw_dz.json'))
 TARGET=int(os.environ.get('TARGET','450'))      # artistes visés par style
 MINFAN=int(os.environ.get('MINFAN','150000'))   # fans Deezer minimum pour un artiste ajouté automatiquement
-SANS=('y70','y80','y90','y2000')                 # styles gardés à la main
+SANS=('y70','y80','y90','y2000','y80fr','y90fr','y2000fr')                 # styles gardés à la main
 known={r['id']:a for a,r in raw.items()}
 catmem={k:[a for a in v[1].split('|') if a in raw] for k,v in CATS.items()}
 def rel(a): return get(f"https://api.deezer.com/artist/{raw[a]['id']}/related",{'limit':40}).get('data',[])

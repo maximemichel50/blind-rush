@@ -1076,6 +1076,9 @@ window.BR_THEMES={
  y80:T('Ambiance synthwave','1980','#0d0620','#ff3fa4','#27e0ff','linear-gradient(rgba(39,224,255,.08) 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,rgba(39,224,255,.08) 1px,transparent 1px) 0 0/34px 100%'),
  y90:T('Ambiance Memphis','1990','#061412','#19e3c8','#ffde33','repeating-linear-gradient(45deg,transparent 0 30px,rgba(25,227,200,.06) 30px 33px)'),
  y2000:T('Ambiance Y2K','2000','#070c16','#6ec8ff','#ff2fa0','linear-gradient(160deg,rgba(110,200,255,.10),transparent 40%,rgba(255,255,255,.04) 60%,transparent)'),
+ y80fr:T('Ambiance Top 50','80 FR','#0d0620','#ff3fa4','#3d8bff','linear-gradient(rgba(61,139,255,.08) 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,rgba(255,63,164,.08) 1px,transparent 1px) 0 0/34px 100%'),
+ y90fr:T('Ambiance Club Dorothée','90 FR','#061412','#19e3c8','#ff3b4a','repeating-linear-gradient(45deg,transparent 0 30px,rgba(255,59,74,.06) 30px 33px)'),
+ y2000fr:T('Ambiance Star Ac','2000 FR','#070c16','#6ec8ff','#ff3b4a','linear-gradient(160deg,rgba(110,200,255,.10),transparent 40%,rgba(255,59,74,.05) 60%,transparent)'),
  electro:T('Ambiance club','ELECTRO','#04061a','#27e0ff','#a03cff',''),
  latino:T('Ambiance plein soleil','LATINO','#140904','#ffb100','#ff1f7a','radial-gradient(circle at 88% 12%,rgba(255,177,0,.16) 0 70px,transparent 71px)'),
  afro:T('Ambiance terre et or','AFRO','#140805','#ffc93c','#ff5a1f','repeating-linear-gradient(90deg,rgba(255,201,60,.05) 0 14px,transparent 14px 28px,rgba(255,90,31,.05) 28px 34px,transparent 34px 60px)'),
@@ -1568,13 +1571,19 @@ const HIST=new Set(store.get('hist',[]));
 const HART=new Set(store.get('hart',[])),HDEC=new Set(store.get('hdec',[]));
 const keepLast=(set,add,max,k)=>{const h=[...set,...add].slice(-max);set.clear();h.forEach(x=>set.add(x));store.set(k,h)};
 function histAdd(rounds){
-  keepLast(HIST,rounds.map(r=>r.ans.id),600,'hist');
+  keepLast(HIST,rounds.flatMap(r=>[r.ans.id,r.ans.b].filter(x=>x!=null)),1500,'hist');
   keepLast(HART,rounds.map(r=>r.ans.ai>=0?ARTISTS[r.ans.ai].k:norm(r.ans.artist)),40,'hart');
   keepLast(HDEC,rounds.flatMap(r=>r.choices.filter(c=>c!==RA(r)).map(c=>c.id)),300,'hdec');
 }
 const freshFirst=a=>[...a.filter(t=>!HDEC.has(t.id)),...a.filter(t=>HDEC.has(t.id))];
 /* jamais deux fois le même artiste à la suite */
-function spread(list){const out=[],rest=[...list];while(rest.length){const last=out.length?norm(out[out.length-1].artist):'';let i=rest.findIndex(t=>norm(t.artist)!==last);if(i<0)i=0;out.push(rest.splice(i,1)[0])}return out}
+/* avec 2 ou 3 artistes : ordre vraiment au hasard (au plus 2 fois de suite le même), sinon ça ferait A, B, A, B… */
+const seen=t=>HIST.has(t.id)||(t.b!=null&&HIST.has(t.b));
+/* le moins récemment joué d'abord (jamais joué = tout devant) */
+const HPOS=()=>{const m=new Map();[...HIST].forEach((x,i)=>m.set(x,i));return t=>Math.max(m.has(t.id)?m.get(t.id):-1,t.b!=null&&m.has(t.b)?m.get(t.b):-1)};
+function spread(list){const rest=shuffle(list),na=new Set(rest.map(t=>norm(t.artist))).size,max=na<=3?2:1,out=[];
+  while(rest.length){const k=out.length;let run=0;const last=k?norm(out[k-1].artist):'';for(let j=k-1;j>=0&&norm(out[j].artist)===last;j--)run++;
+    let i=run>=max?rest.findIndex(t=>norm(t.artist)!==last):0;if(i<0)i=0;out.push(rest.splice(i,1)[0])}return out}
 const TOPN=3; /* les manches viennent des 3 plus gros tubes de chaque artiste ; le reste sert aux mauvaises réponses */
 function buildRounds(ids,n){
   // les artistes les plus connus sortent beaucoup plus souvent (poids au carré)
@@ -1597,16 +1606,18 @@ function buildRounds(ids,n){
   const pool=arts.flatMap(a=>a.tracks);
   const pickPass=(fresh,cap,newArt)=>{const answers=[],used=new Set(),per=new Map();
     const queues=groups.map((g,j)=>newArt&&HART.has(arts[j].k)?[]:shuffle(g.slice(0,cap)));
-    while(answers.length<n&&queues.some(q=>q.length)){
-      for(const q of queues){if(answers.length>=n)break;while(q.length){const t=q.shift();if(used.has(t.id)||used.has(t.b)||(fresh&&HIST.has(t.id)))continue;used.add(t.id);used.add(t.b);answers.push(t);break}}
-    }
+    if(!fresh){const pos=HPOS();queues.forEach(q=>q.sort((a,b)=>pos(a)-pos(b)))} /* plus rien de neuf : les sons joués il y a le plus longtemps */
+    const take=q=>{while(q.length){const t=q.shift();if(used.has(t.id)||used.has(t.b)||(fresh&&seen(t)))continue;used.add(t.id);used.add(t.b);answers.push(t);return}};
+    if(few){ /* peu d'artistes : chaque manche, un artiste tiré au hasard (pas A, B, A, B) */
+      while(answers.length<n){const live=queues.filter(q=>q.length);if(!live.length)break;take(live[Math.random()*live.length|0])}
+    }else while(answers.length<n&&queues.some(q=>q.length)){for(const q of queues){if(answers.length>=n)break;take(q)}}
     return answers};
-  // peu d'artistes (mode artiste) : on pioche dans toute leur discographie, sinon ce sont toujours les mêmes sons
-  const cap=1e9;
-  let answers=pickPass(true,cap,true);
-  if(answers.length<n)answers=pickPass(true,cap,false);
-  if(answers.length<n)answers=pickPass(false,cap);
-  if(answers.length<n)answers=pickPass(false,1e9);
+  const band=f=>{groups=arts.map(a=>{const T=a.tracks,g=T.slice(lo,f>=99?T.length:hi*f);return g.length?g:T.slice(0,f>=99?T.length:hi*f)})};
+  let answers=few?[]:pickPass(true,1e9,true);
+  /* des sons pas encore tombés aux parties d'avant : d'abord parmi les tubes, puis on élargit petit à petit à toute la discographie */
+  for(const f of few?(easy?[1,2,3,5]:[1,2,3,5,99]):[1,2,3]){if(answers.length>=n)break;band(f);answers=pickPass(true,1e9,false)}
+  /* tout a déjà été joué : on reprend ceux joués il y a le plus longtemps */
+  if(answers.length<n){band(few?(easy?5:99):1);answers=pickPass(false,1e9)}
   if(answers.length<n){groups=arts.map(a=>a.tracks);answers=pickPass(false,1e9)}
   answers=spread(answers);
   return {pool,rounds:answers.map(ans=>({ans,choices:makeChoices(ans,pool)}))};
@@ -1614,7 +1625,8 @@ function buildRounds(ids,n){
 /* playlist à thème : les manches et les mauvaises réponses viennent de la playlist ; 2 sons maximum par artiste et par partie */
 function buildList(list,n){
   const pass=(src,fresh,cap,newArt)=>{const answers=[],used=new Set(),per=new Map();
-    for(const t of shuffle(src)){if(answers.length>=n)break;const a=norm(t.artist);if(used.has(t.id)||used.has(t.b)||(fresh&&HIST.has(t.id))||(newArt&&HART.has(a))||(per.get(a)||0)>=cap)continue;used.add(t.id);used.add(t.b);per.set(a,(per.get(a)||0)+1);answers.push(t)}
+    const ord=fresh?shuffle(src):(p=>shuffle(src).sort((x,y)=>p(x)-p(y)))(HPOS());
+    for(const t of ord){if(answers.length>=n)break;const a=norm(t.artist);if(used.has(t.id)||used.has(t.b)||(fresh&&seen(t))||(newArt&&HART.has(a))||(per.get(a)||0)>=cap)continue;used.add(t.id);used.add(t.b);per.set(a,(per.get(a)||0)+1);answers.push(t)}
     return answers};
   // d'abord les sons d'artistes connus (si la playlist en a assez) ; en Facile et Moyen, d'abord les plus grandes stars
   GSH=new Set();
@@ -2786,7 +2798,7 @@ $('#vAcc').addEventListener('click',async e=>{
   }
 });
 $('#vAcc').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('#accGo').click()}});
-window.BR_T={wShow,goalPlay,GOALS,accOpen,ftLoad,ARTIDX,buildRounds,buildList,PLS,CATS,rkOf}; /* pour les tests automatiques */
+window.BR_T={wShow,goalPlay,GOALS,accOpen,ftLoad,ARTIDX,buildRounds,buildList,PLS,CATS,rkOf,histAdd,HIST,HART}; /* pour les tests automatiques */
 ACC.on(()=>{accBtn();if(!$('#vAcc').classList.contains('hide')&&!AV.busy)renderAcc();if(document.body.dataset.view==='setup')renderGames()});
 accBtn();
 /* ---------- mode Feat : chacun à son tour cite un artiste qui a fait un feat avec l'artiste choisi ----------
