@@ -1246,6 +1246,7 @@ window.STK=(()=>{
       ${[...Array(9)].map((_,i)=>`<text x="${58+i*10}" y="${110+(i*17%30)}" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#3cff7a" opacity=".8">${'01'[i%2]}</text>`).join('')}
       <g transform="translate(150 30)"><path d="M-20 10Q-8 -6 10 2Q18 -6 24 0Q14 4 14 10Q6 18 -10 16Z" fill="${INK}"/><circle cx="12" cy="1" r="1.6" fill="#3cff7a"/><path d="M-4 16l-4 8M4 16l2 8" stroke="${INK}" stroke-width="2.5"/></g>
       ${ALB(28,140,144,40,'TRINITY','#050505','#3cff7a',"'IBM Plex Mono',monospace",{sk:0,w:600,side:'#0f7a32'})}`},
+    'a-justinbieber_2':{n:'Justin Bieber · Peaches',cv:'340283aafac320864b207c420124ee46',a:``},
     'a-justinbieber':{n:'Justin Bieber',cv:'340283aafac320864b207c420124ee46',a:`
       <circle cx="100" cy="80" r="66" fill="#f7b6c6" stroke="${INK}" stroke-width="4"/>
       <path d="M99 26Q90 26 88 40L82 92Q78 108 70 118L64 150H99Z" fill="#f0d2be" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
@@ -2373,14 +2374,14 @@ const DEFI_MS=5000; /* l'annonce d'un défi reste 5 s à l'écran (Max : on n'av
 const GOALS=[
   ['a','Jul',8000],['a','Ninho',8000],['a','Aya Nakamura',6000],['a','Booba',8000],['a','PNL',6000],['a','Michael Jackson',6000],
   ['a','Drake',8000],['a','Rihanna',6000],['a','Daft Punk',6000],['a','Bruno Mars',6000],
-  ['a','Niska',6000],['a','Josman',6000],['a','Laylow',6000],['a','Justin Bieber',6000],['a','PLK',6000], /* ajoutés par Max le 30/11/2026 */
+  ['a','Niska',6000],['a','Josman',6000],['a','Laylow',6000],['a','Justin Bieber',6000],['a','PLK',6000],['a','Justin Bieber',5000,'hardcore','Justin Bieber · Peaches'], /* 2e sticker Bieber : mission en Hardcore (Max, 30/11/2026) */ /* ajoutés par Max le 30/11/2026 */
   ['c','rapfr',10000],['c','rapus',10000],['c','variete',8000],['c','y80',8000],['c','y2000',8000],['c','pop',10000],
   ['c','pl:disney',8000],['c','pl:dessins',8000],['c','pl:top50',10000],['c','pl:ete2010',8000]
-].map(([t,x,need])=>{
-  if(t==='a'){const a=ARTIDX.get(norm(x));return a&&a.tracks.length>=12?{id:'a-'+a.k,t,ai:a.i,n:a.n,e:'🎤',need}:null}
+].map(([t,x,need,d,nm])=>{
+  if(t==='a'){const a=ARTIDX.get(norm(x));return a&&a.tracks.length>=12?{id:'a-'+a.k+(d?'_2':''),t,ai:a.i,n:nm||a.n,e:'🎤',need,d}:null}
   const pl=PLS.find(p=>p.k===x),c=CATS.find(c=>c[0]===x);return pl||c?{id:'c-'+x.replace(':','-'),t,k:x,n:pl?pl.n:c[1],e:pl?pl.e||'🎶':'🎧',need}:null
 }).filter(Boolean);
-const goalText=g=>`Fais ${fmt(g.need)} points en une partie ${g.t==='a'?'sur '+g.n+' (artiste seul)':'en '+g.n}.`;
+const goalText=g=>`Fais ${fmt(g.need)} points en une partie ${g.t==='a'?'sur '+g.n.split(' · ')[0]+' (artiste seul)':'en '+g.n}${g.d?', en Hardcore':''}.`;
 /* ---------- rangs des stickers (Max, 30/11/2026) : Basique = mission réussie, puis Bronze, Argent, Or, Platine, Diamant.
    Le palier dépend du score (ramené à une partie de 10 manches) et de la difficulté : Or à partir de Moyen,
    Platine et Diamant seulement en Difficile ou Hardcore. Les rangs au-dessus de Basique se gagnent en Solo. */
@@ -2391,7 +2392,7 @@ const RKD=['','','','','Moyen ou plus','Difficile ou Hardcore','Difficile ou Har
 const rankLine=g=>STK.RANKS.slice(1).map((R,i)=>`${R.n} ${fmt(rkNeed(g,i+1))}${RKD[i+1]?` (${RKD[i+1]})`:''}`).join(' · ');
 function goalOf(){ /* la mission qui correspond à la playlist de cette partie */
   if(S.frise)return null;
-  if(S.mode==='pick')return S.valid.length===1?GOALS.find(g=>g.t==='a'&&g.ai===S.valid[0])||null:null;
+  if(S.mode==='pick'){if(S.valid.length!==1)return null;const l=GOALS.filter(g=>g.t==='a'&&g.ai===S.valid[0]);return l.find(g=>g.d&&g.d===S.diff)||l.find(g=>!g.d)||null}
   if(S.mode==='style')return GOALS.find(g=>g.t==='c'&&g.k===S.cat)||null;
   return null;
 }
@@ -2410,7 +2411,7 @@ function goalAfter(){
 }
 function goalPlay(id){
   const g=GOALS.find(x=>x.id===id);if(!g)return;
-  S.game='solo';store.set('game','solo');S.ask='titre';
+  S.game='solo';store.set('game','solo');S.ask='titre';if(g.d){S.diff=g.d;store.set('diff',S.diff);if(typeof renderDiffs==='function')renderDiffs()}
   if(g.t==='a'){S.pick=[g.ai];S.valid=[g.ai];store.set('pick',S.pick);store.set('valid',S.valid);setMode('pick');renderList();renderSel()}
   else{S.cat=g.k;setMode('style');renderCats()}
   renderAsk();renderGames();summary();show('home');$('#backSetup').dataset.back='menu';view('setup');wShow(0);
