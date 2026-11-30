@@ -1092,7 +1092,7 @@ body[data-deco=feat] h1{color:#ffd23f!important}
 /* ---------- stickers à gagner (idée de Max, 30/11/2026) ----------
    Un sticker par mission (artiste ou playlist), dessiné à la main en SVG : pas de photo ni de logo officiel,
    juste un dessin qui rappelle l'univers de l'artiste + son nom. Il change de matière selon le rang :
-   Basique (noir et blanc) → Bronze → Argent → Or → Platine → Diamant (reflets arc-en-ciel animés).
+   Basique (couleurs d’origine) → Bronze → Argent → Or → Platine → Diamant (reflets arc-en-ciel animés).
    window.STK.svg(id, rang 1..6) renvoie le sticker ; les dessins sont mis une seule fois dans un <svg> caché. */
 window.STK=(()=>{
   const RANKS=[null,
@@ -1383,7 +1383,7 @@ window.STK=(()=>{
       <rect ${F} fill="rgba(0,0,0,.45)" mask="url(#stkN-${id})" transform="translate(2 4)"/>
       <rect ${F} fill="url(#stkR${r})" mask="url(#stkM-${id})"/>
       ${r>=3?`<rect ${F} fill="url(#${r===6?'stkHolo':'stkSheen'})" mask="url(#stkM-${id})" style="mix-blend-mode:screen"/>`:''}
-      <g${r===1?' filter="url(#stkBW)"':''}><use href="#stkA-${id}"/></g>
+      <g><use href="#stkA-${id}"/></g>
       <rect ${F} filter="url(#stkGr)" opacity=".18" mask="url(#stkO-${id})" style="mix-blend-mode:overlay"/>
       ${r===6?`<g class="stkspk">${spark(10,24,9,'#fff')}${spark(192,150,7,'#fff')}${spark(176,8,5,'#fff')}</g>`:''}
     </svg>`}
@@ -1391,7 +1391,7 @@ window.STK=(()=>{
     return `<svg class="stk r-${R.k} ${cls||''}" viewBox="-14 -14 228 228" role="img" aria-label="${lab}">
       <use href="#stkS-${id}" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="26" stroke-linejoin="round"/>
       <use href="#stkS-${id}" fill="url(#stkR${r})" stroke="url(#stkR${r})" stroke-width="22" stroke-linejoin="round"/>
-      <g clip-path="url(#stkC-${id})"${r===1?' filter="url(#stkBW)"':''}><use href="#stkA-${id}"/><rect width="200" height="200" filter="url(#stkGr)" opacity=".2" style="mix-blend-mode:overlay"/>${r>=3&&r<6?`<rect width="200" height="200" fill="url(#stkSheen)"/>`:''}${r===6?`<rect width="200" height="200" fill="url(#stkHolo)" style="mix-blend-mode:screen"/>`:''}</g>
+      <g clip-path="url(#stkC-${id})"><use href="#stkA-${id}"/><rect width="200" height="200" filter="url(#stkGr)" opacity=".2" style="mix-blend-mode:overlay"/>${r>=3&&r<6?`<rect width="200" height="200" fill="url(#stkSheen)"/>`:''}${r===6?`<rect width="200" height="200" fill="url(#stkHolo)" style="mix-blend-mode:screen"/>`:''}</g>
       <use href="#stkS-${id}" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="2"/>
       ${r===6?`<g class="stkspk">${spark(18,30,9,'#fff')}${spark(186,150,7,'#fff')}${spark(170,14,5,'#fff')}</g>`:''}
     </svg>`;
@@ -1404,7 +1404,7 @@ window.STK=(()=>{
       <path d="M44 96L30 156L50 144L60 160L70 104ZM96 96L110 156L90 144L80 160L70 104Z" fill="${tail}" stroke="rgba(0,0,0,.45)" stroke-width="2"/>
       <path d="${rim}Z" fill="url(#stkR${r})" stroke="rgba(0,0,0,.5)" stroke-width="2.5" stroke-linejoin="round"/>
       <circle cx="70" cy="62" r="44" fill="#141018" stroke="rgba(0,0,0,.5)" stroke-width="3"/>
-      <g clip-path="url(#stkBadgeC)"${r===1?' filter="url(#stkBW)"':''}>${s.cv?`<image href="https://e-cdns-images.dzcdn.net/images/cover/${s.cv}/250x250-000000-80-0-0.jpg" x="28" y="20" width="84" height="84" preserveAspectRatio="xMidYMid slice"/>`:`<use href="#stkA-${id}" transform="translate(70 62) scale(.5) translate(-100 -100)"/>`}</g>
+      <g clip-path="url(#stkBadgeC)">${s.cv?`<image href="https://e-cdns-images.dzcdn.net/images/cover/${s.cv}/250x250-000000-80-0-0.jpg" x="28" y="20" width="84" height="84" preserveAspectRatio="xMidYMid slice"/>`:`<use href="#stkA-${id}" transform="translate(70 62) scale(.5) translate(-100 -100)"/>`}</g>
       <circle cx="70" cy="62" r="42" fill="none" stroke="url(#stkR${r})" stroke-width="2"/>
       <path d="M4 98H136L128 110L136 122H4L12 110Z" fill="#141018" stroke="url(#stkR${r})" stroke-width="2.5" stroke-linejoin="round"/>
       <text x="70" y="115" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-weight="700" font-size="${R.t.length>12?13:15}" letter-spacing="1" fill="${R.c}">${R.t.toUpperCase()}</text>
