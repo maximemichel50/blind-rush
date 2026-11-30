@@ -6,7 +6,8 @@ jobs:
   sonde:
     runs-on: ubuntu-latest
     steps:
-      - run: |
+      - shell: bash {0}
+        run: |
           SP="https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M"
           SA="https://open.spotify.com/embed/album/4aawyAB9vmqN3uQ7FjRGTy"
           AP="https://music.apple.com/fr/playlist/todays-hits/pl.f4d106fed2bd41149aaacabb233eb5eb"
