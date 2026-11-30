@@ -1342,6 +1342,9 @@ window.STK=(()=>{
       ${T(108,148,40,'ÉTÉ 2010',{fill:'#fff',st:INK,sw:8,ls:1})}
       <path d="M0 164Q50 154 100 164T200 164V200H0Z" fill="#2fb7c9"/><path d="M0 172Q50 162 100 172T200 172" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`}
   };
+  /* v5 (30/11/2026) : les dessins sont maintenant de vraies illustrations (stk/<id>.webp, fond transparent, contour blanc).
+     Le contour de couleur du rang est calculé autour de l'image, comme avant. */
+  for(const id in D){D[id].a=`<image href="stk/${id}.webp" x="0" y="0" width="200" height="200"/>`;delete D[id].sh}
   /* le <svg> caché qui contient chaque forme, chaque dessin et les matières des rangs */
   const ROOT_ID='stkDefs';
   function ensure(){
