@@ -1559,7 +1559,7 @@ const ACC=window.ACC=(()=>{
     if(a.best&&typeof a.best==='object')for(const k in a.best)if(Number.isFinite(+a.best[k]))b.best[String(k).slice(0,40)]=+a.best[k];
     if(Array.isArray(a.hist))b.hist=a.hist.filter(x=>x&&typeof x==='object').slice(-40);
     if(a.mi&&typeof a.mi==='object'){b.mi.n=+a.mi.n|0;if(a.mi.by&&typeof a.mi.by==='object')for(const k in a.mi.by)b.mi.by[String(k).slice(0,20)]=+a.mi.by[k]|0;if(Array.isArray(a.mi.log))b.mi.log=a.mi.log.filter(x=>x&&typeof x==='object').slice(-60)}
-    if(a.go&&typeof a.go==='object')for(const k in a.go){const g=a.go[k];if(g&&typeof g==='object')b.go[String(k).slice(0,30)]={b:+g.b||0,ok:+g.ok||0,r:Math.max(0,Math.min(6,+g.r|0))||(+g.ok?1:0)}}
+    if(a.go&&typeof a.go==='object')for(const k in a.go){const g=a.go[k];if(g&&typeof g==='object')b.go[String(k).slice(0,30)]={b:+g.b||0,ok:+g.ok||0,r:Math.max(0,Math.min(6,+g.r|0))||(+g.ok?1:0),c:+g.c|0,s5:+g.s5|0,s6:+g.s6|0,u:+g.u||0}}
     if(Array.isArray(a.st))b.st=a.st.slice(0,500);
     if(a.dp&&typeof a.dp==='object'){const v=x=>typeof x==='string'&&x.length<30?x:null;b.dp={s:[0,1,2].map(i=>v(Array.isArray(a.dp.s)?a.dp.s[i]:null)),b:v(a.dp.b)||'',h:v(a.dp.h)||'',t:+a.dp.t||0}}
     if(a.fr&&typeof a.fr==='object')for(const k of Object.keys(a.fr).slice(0,200)){const f=a.fr[k];if(f&&typeof f==='object'&&typeof f.p==='string'&&key(k))b.fr[key(k)]={p:f.p.slice(0,16),t:+f.t||0,on:f.on?1:0,st:f.st==='ok'?'ok':'out'}}
@@ -1570,7 +1570,7 @@ const ACC=window.ACC=(()=>{
     const uni=(x,y,m)=>{const s=new Map();for(const e of [...x,...y])s.set((e.at||0)+'|'+(e.id||e.m||''),e);return [...s.values()].sort((p,q)=>(p.at||0)-(q.at||0)).slice(-m)};
     n.hist=uni(a.hist,b.hist,40);n.mi.log=uni(a.mi.log,b.mi.log,60);n.mi.n=Math.max(a.mi.n,b.mi.n);
     for(const k of new Set([...Object.keys(a.mi.by),...Object.keys(b.mi.by)]))n.mi.by[k]=Math.max(a.mi.by[k]|0,b.mi.by[k]|0);
-    for(const k of new Set([...Object.keys(a.go),...Object.keys(b.go)])){const x=a.go[k]||{b:0,ok:0},y=b.go[k]||{b:0,ok:0};n.go[k]={b:Math.max(x.b,y.b),ok:x.ok&&y.ok?Math.min(x.ok,y.ok):x.ok||y.ok,r:Math.max(x.r|0,y.r|0)}}
+    for(const k of new Set([...Object.keys(a.go),...Object.keys(b.go)])){const x=a.go[k]||{b:0,ok:0},y=b.go[k]||{b:0,ok:0},z=(y.u||0)>(x.u||0)?y:x;n.go[k]={b:Math.max(x.b,y.b),ok:x.ok&&y.ok?Math.min(x.ok,y.ok):x.ok||y.ok,r:Math.max(x.r|0,y.r|0),c:Math.max(x.c|0,y.c|0),s5:z.s5|0,s6:z.s6|0,u:z.u||0}} /* séries : la copie jouée le plus récemment gagne */
     n.dp=(b.dp.t>a.dp.t?b:a).dp; /* stickers affichés et badge choisi : le choix le plus récent gagne */
     n.st=[...new Set([...a.st,...b.st])];
     /* amis : pour chaque pseudo, le changement le plus récent gagne (ajout ou retrait) */
@@ -1673,8 +1673,13 @@ const ACC=window.ACC=(()=>{
     game(e){this.update(a=>{a.g.n++;if(e.m in a.g)a.g[e.m]++;a.hist.push(Object.assign({at:Date.now()},e));a.hist=a.hist.slice(-40)})},
     best(k,s){let prev=0;this.update(a=>{prev=a.best[k]||0;if(s>prev)a.best[k]=s});return prev},
     /* mission de score : renvoie true si elle vient d'être réussie */
-    goal(id,score,need,rank){let now=false,up=0;this.update(a=>{const g=a.go[id]||(a.go[id]={b:0,ok:0,r:0});g.b=Math.max(g.b,score);if(!g.ok&&score>=need){g.ok=Date.now();now=true}
-      if(rank>(g.r|0)){up=rank;g.r=rank}});return {now,up}},
+    /* q = rang atteint par le score de cette partie. Or, Platine, Diamant demandent plusieurs parties (Max, 30/11/2026) :
+       Or = 3 parties (pas forcément à la suite), Platine = 3 parties d'affilée, Diamant = 5 parties d'affilée. Seules les parties en Solo comptent. */
+    goal(id,score,need,q,solo){let now=false,up=0,g0;this.update(a=>{const g=a.go[id]||(a.go[id]={b:0,ok:0,r:0});g.b=Math.max(g.b,score);if(!g.ok&&score>=need){g.ok=Date.now();now=true}
+      let r=Math.min(q,3);
+      if(solo){g.c=(g.c|0)+(q>=4?1:0);g.s5=q>=5?(g.s5|0)+1:0;g.s6=q>=6?(g.s6|0)+1:0;g.u=Date.now();
+        if(g.c>=3)r=Math.max(r,4);if(g.s5>=3)r=Math.max(r,5);if(g.s6>=5)r=6} /* mêmes nombres que RK_N */
+      if(r>(g.r|0)){up=r;g.r=r}g0={...g}});return {now,up,st:g0}},
     /* stickers affichés dans les menus (3 emplacements, vides possibles) et badge affiché sous le pseudo */
     display(f){this.update(a=>{f(a.dp);a.dp.t=Date.now()})},
     mission(id,m,name){this.update(a=>{a.mi.n++;a.mi.by[id]=(a.mi.by[id]|0)+1;a.mi.log.push({at:Date.now(),id,m,n:String(name||'').slice(0,30)});a.mi.log=a.mi.log.slice(-60)})}
@@ -2389,6 +2394,9 @@ const RK_X=[0,1,1.5,2,2.6,3.2,4],RK_D=[0,0,0,0,1,2,2],DLV={facile:0,moyen:1,diff
 const rkNeed=(g,r,n)=>Math.round(g.need*RK_X[r]*(n||10)/10/500)*500;
 function rankOf(g,sc,n,diff,solo){let r=0;for(let k=1;k<=6;k++){if(sc<rkNeed(g,k,n))break;if((DLV[diff]|0)<RK_D[k])break;if(k>1&&!solo)break;r=k}return r}
 const RKD=['','','','','Moyen ou plus','Difficile ou Hardcore','Difficile ou Hardcore'];
+const RK_N=[0,1,1,1,3,3,5],RK_S=['','','','','parties','parties d\'affilée','parties d\'affilée']; /* nombre de parties pour chaque rang */
+const rkCnt=(st,k)=>k===4?(st.c|0):k===5?(st.s5|0):k===6?(st.s6|0):0; /* parties déjà faites pour ce rang */
+const rkTimes=k=>RK_N[k]>1?`${RK_N[k]} ${RK_S[k]}`:'';
 const rankLine=g=>STK.RANKS.slice(1).map((R,i)=>`${R.n} ${fmt(rkNeed(g,i+1))}${RKD[i+1]?` (${RKD[i+1]})`:''}`).join(' · ');
 function goalOf(){ /* la mission qui correspond à la playlist de cette partie */
   if(S.frise)return null;
@@ -2403,8 +2411,8 @@ function goalAfter(){
   if(!a&&S.game!=='solo')return '';
   if(!a)return `<p class="goalres">🎯 Mission ${esc(g.n)} : ${fmt(g.need)} points.${sc>=g.need?' Tu l\'aurais réussie !':''} Crée un compte pour garder tes missions.</p>`;
   if(k<0)return '';
-  const st0=a.go[g.id]||{},was=st0.ok,r0=st0.r|0,rk=rankOf(g,sc,S.n,S.diff,S.game==='solo'),res=ACC.goal(g.id,sc,g.need,rk),r1=Math.max(r0,rk);
-  const nx=r1<6?STK.RANKS[r1+1]:null,nxt=nx?` Prochain rang, ${nx.n} : ${fmt(rkNeed(g,r1+1,S.n))} points${RKD[r1+1]?` en ${RKD[r1+1]}`:''}${r1>=1&&S.game!=='solo'?', en Solo':''}.`:'';
+  const st0=a.go[g.id]||{},was=st0.ok,r0=st0.r|0,rk=rankOf(g,sc,S.n,S.diff,S.game==='solo'),res=ACC.goal(g.id,sc,g.need,rk,S.game==='solo'),r1=Math.max(r0,res.up||0),k1=r1+1;
+  const nx=r1<6?STK.RANKS[k1]:null,cn=rkCnt(res.st||{},k1),nxt=nx?` Prochain rang, ${nx.n} : ${fmt(rkNeed(g,k1,S.n))} points${RKD[k1]?` en ${RKD[k1]}`:''}${r1>=1&&S.game!=='solo'?', en Solo':''}${RK_N[k1]>1?`, dans ${rkTimes(k1)}. Où tu en es : ${Math.min(cn,RK_N[k1])}/${RK_N[k1]}${RK_S[k1].includes('affil')&&!cn&&S.game==='solo'?' (une partie en dessous remet la série à zéro)':''}`:''}.`:'';
   if(res.up){const R=STK.RANKS[res.up];setTimeout(()=>bonusFx(res.now?'🎯 Mission réussie':`🏷️ Sticker ${R.n}`,`${g.n} · badge ${R.t}`),400);
     return `<div class="goalres ok stkwin"><div class="stkpop">${STK.svg(g.id,res.up)}</div><p><b>${res.now?'Mission réussie !':'Nouveau rang !'}</b> Sticker ${esc(g.n)} <b class="rk-${R.k}">${R.n}</b> et badge « ${esc(R.t)} ». Va dans Mon compte pour le coller sur tes menus.${esc(nxt)}</p></div>`}
   return `<p class="goalres${was?' ok':''}">🎯 Mission ${esc(g.n)} : ${was?`sticker ${STK.RANKS[r1].n} ✓ (${fmt(sc)} points).${esc(nxt)}`:`${fmt(sc)} / ${fmt(g.need)} points. Encore un effort !`}</p>`;
@@ -3177,8 +3185,8 @@ function stkPanel(a){const g=GOALS.find(x=>x.id===AV.stk);if(!g)return '';const 
     <h4>${esc(g.n)} · ${r?STK.RANKS[r].n:'pas encore gagné'}</h4>
     <p class="hint">${esc(goalText(g))}${st.b?` Ton meilleur : ${fmt(st.b)}.`:''}</p>
     ${r?`<div class="stkput">${STZ.map((z,i)=>`<button type="button" class="btn ${at===i?'y':'alt'} sm" data-put="${i}">${at===i?'✓ Collé ':'Coller '}${z}</button>`).join('')}${at>=0?`<button type="button" class="btn ghost sm" data-put="-1">Retirer des menus</button>`:''}</div>`:''}
-    <ol class="stkladder">${[1,2,3,4,5,6].map(k=>`<li class="${k<=r?'got':''}">${STK.svg(g.id,k)}<b>${STK.RANKS[k].n}</b><small>${fmt(rkNeed(g,k))} pts${RKD[k]?`<br>${RKD[k]}`:''}</small></li>`).join('')}</ol>
-    <p class="hint">Points à faire en une partie de 10 manches (en 20 manches, il en faut le double). Les rangs au-dessus de Basique se gagnent en Solo. Chaque rang donne aussi un badge : ${STK.RANKS.slice(1).map(R=>`${R.n} = « ${R.t} »`).join(', ')}.</p>
+    <ol class="stkladder">${[1,2,3,4,5,6].map(k=>`<li class="${k<=r?'got':''}">${STK.svg(g.id,k)}<b>${STK.RANKS[k].n}</b><small>${fmt(rkNeed(g,k))} pts${RKD[k]?`<br>${RKD[k]}`:''}${RK_N[k]>1?`<br>${rkTimes(k)}${k===r+1?` · <b>${Math.min(rkCnt(st,k),RK_N[k])}/${RK_N[k]}</b>`:''}`:''}</small></li>`).join('')}</ol>
+    <p class="hint">Points à faire en une partie de 10 manches (en 20 manches, il en faut le double). Les rangs au-dessus de Basique se gagnent en Solo. Or : réussir 3 parties. Platine : 3 parties d'affilée. Diamant : 5 parties d'affilée. Une partie en dessous du score remet la série à zéro. Chaque rang donne aussi un badge : ${STK.RANKS.slice(1).map(R=>`${R.n} = « ${R.t} »`).join(', ')}.</p>
     <button type="button" class="btn y" data-goal="${g.id}">${r?'Faire monter ce sticker ›':'Jouer cette mission ›'}</button></div></div>`}
 function bdgGrid(a,own){const l=GOALS.filter(g=>rOf(a,g.id));if(!l.length)return `<p class="hint">${own?'Chaque mission réussie donne un badge, qui monte avec le rang du sticker (Or = « Fin connaisseur », Diamant = « Expert »). Tu pourras en afficher un sous ton pseudo.':'Pas encore de badges.'}</p>`;
   return `${own?'<p class="hint">Touche un badge pour l\'afficher sous ton pseudo : tes amis le voient sur ton compte.</p>':''}<div class="bdgrid">${l.map(g=>{const r=rOf(a,g.id),on=a.dp.b===g.id;return `<${own?'button type="button"':'div'} class="bdc${on?' stkon':''}"${own?` data-bdg="${g.id}"`:''}>${STK.badge(g.id,r)}<b>${esc(g.n)}</b><small>${STK.RANKS[r].t}${on?' · affiché':''}</small></${own?'button':'div'}>`}).join('')}</div>`}
@@ -3281,7 +3289,7 @@ $('#vAcc').addEventListener('click',async e=>{
   }
 });
 $('#vAcc').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('#accGo').click()}});
-window.BR_T={goalAfter,rankOf,rkNeed,stkPaint,wShow,goalPlay,GOALS,accOpen,ftLoad,ARTIDX,buildRounds,buildList,PLS,CATS,rkOf,histAdd,HIST,HART}; /* pour les tests automatiques */
+window.BR_T={RK_N,rkCnt,goalAfter,rankOf,rkNeed,stkPaint,wShow,goalPlay,GOALS,accOpen,ftLoad,ARTIDX,buildRounds,buildList,PLS,CATS,rkOf,histAdd,HIST,HART}; /* pour les tests automatiques */
 ACC.on(()=>{accBtn();stkPaint();if(!$('#vAcc').classList.contains('hide')&&!AV.busy)renderAcc();if(document.body.dataset.view==='setup')renderGames()});
 accBtn();stkPaint();
 /* ---------- mode Feat : chacun à son tour cite un artiste qui a fait un feat avec l'artiste choisi ----------
