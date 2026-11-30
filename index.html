@@ -1114,6 +1114,11 @@ window.STK=(()=>{
   const dots=(n,seed,col,rmax=1.8)=>{let s=seed,h='';const rnd=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<n;i++)h+=`<circle cx="${(rnd()*200).toFixed(0)}" cy="${(rnd()*200).toFixed(0)}" r="${(.6+rnd()*rmax).toFixed(1)}" fill="${col}"/>`;return h};
   const spark=(x,y,r,c)=>`<path d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z" fill="${c}"/>`;
   const INK='#14101a';
+  /* la boîte de l'album (Max, 30/11/2026) : un pavé en relief aux couleurs de la pochette, le titre de l'album dans son style d'écriture */
+  const ALB=(x,y,w,h,txt,bg,fg,f,o={})=>{const cx=x+w/2,cy=y+h/2,sk=o.sk??-8,sz=o.sz||h*.7,r=o.rot??-3;
+    return `<g transform="rotate(${r} ${cx} ${cy})"><path d="M${x+6} ${y+h}l0 7h${w}v-${h}h-6" fill="${o.side||'#0b0b0b'}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${bg}" stroke="${INK}" stroke-width="3.5"/>${o.deco||''}
+      <text x="${cx}" y="${y+h/2+sz*.36}" text-anchor="middle" font-family="${f}" font-weight="${o.w||400}" font-size="${sz}" fill="${fg}"${o.st?` stroke="${o.st}" stroke-width="${o.sw||3}" paint-order="stroke"`:''} textLength="${w-(o.pad??16)}" lengthAdjust="spacingAndGlyphs"${sk?` transform="translate(${cx} ${cy}) skewX(${sk}) translate(${-cx} ${-cy})"`:''}>${txt}</text></g>`};
   /* le lettrage « en boîte » façon stickers streetwear : un pavé de couleur, le nom en gras penché qui remplit toute la largeur */
   const BOX=(x,y,w,h,txt,bg,fg,rot=0)=>{const cx=x+w/2,cy=y+h/2;return `<g transform="rotate(${rot} ${cx} ${cy})"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${bg}" stroke="${INK}" stroke-width="3"/><text x="${cx}" y="${y+h*.79}" text-anchor="middle" font-family="'Archivo Black',Impact,sans-serif" font-size="${h*.74}" fill="${fg}" textLength="${w-14}" lengthAdjust="spacingAndGlyphs" transform="translate(${cx} ${cy}) skewX(-10) translate(${-cx} ${-cy})">${txt}</text></g>`};
   /* les dessins : sh = forme découpée, a = dessin (fond compris), n = nom */
@@ -1127,7 +1132,8 @@ window.STK=(()=>{
       <path d="M72 58Q80 40 100 36" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".85"/>
       <path d="M50 92Q44 124 70 136Q90 142 100 130Q110 142 130 136Q156 124 150 92Q146 112 128 116Q112 118 100 112Q88 118 72 116Q54 112 50 92Z" fill="url(#stkJuG)" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
       ${[[58,104],[66,110],[76,114],[124,114],[134,110],[142,104]].map(([x,y])=>`<path d="M${x} ${y}q${x<100?2:-2} 10 ${x<100?10:-10} 14" stroke="${INK}" stroke-width="2.5" fill="none"/>`).join('')}
-      ${BOX(48,146,104,36,'JUL','#1e7fe0','#fff',-4)}`},
+      ${ALB(26,132,148,40,'MY WORLD','#0b0b10','url(#stkJuG)',"Bungee,Impact,sans-serif",{sk:0,side:'#8a5a06'})}
+      ${M(100,186,9,'JUL','#fff',{ls:6})}`},
     'a-ninho':{n:'Ninho',cv:'1e8f03c4e6d13997881165f8def03edc',a:`
       <circle cx="100" cy="86" r="66" fill="#f4f1ea" stroke="${INK}" stroke-width="4"/>
       ${[...Array(12)].map((_,i)=>`<path d="M100 86L${(100+66*Math.cos(i*Math.PI/6)).toFixed(0)} ${(86+66*Math.sin(i*Math.PI/6)).toFixed(0)}L${(100+66*Math.cos(i*Math.PI/6+.18)).toFixed(0)} ${(86+66*Math.sin(i*Math.PI/6+.18)).toFixed(0)}Z" fill="#d9d4c8"/>`).join('')}
@@ -1136,7 +1142,7 @@ window.STK=(()=>{
       <path d="M62 150Q60 104 78 92H122Q140 100 140 150Z" fill="${INK}"/>
       <path d="M100 96V150M78 104Q86 120 84 150M114 100Q118 116 118 132" stroke="#fff" stroke-width="2.5" fill="none" opacity=".85"/>
       <path d="M84 92Q94 104 106 92" stroke="#ffc93c" stroke-width="3" fill="none"/>
-      ${BOX(40,144,120,38,'NINHO','#0b0b0b','#ffc93c',-3)}`},
+      ${ALB(34,140,132,40,'DESTIN','#3d8fe0','#fff',"Anton,Impact,sans-serif",{sk:0,side:'#1d4f8a',st:'#7d8a99',sw:4,deco:'<path d="M94 180L100 140L106 180Z" fill="#ffc93c" opacity=".0"/>'})}`},
     'a-ayanakamura':{n:'Aya Nakamura',cv:'41fc3e7a3430f3a5e1c1780b57c3147f',a:`
       <defs><linearGradient id="stkAyH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc4ff"/><stop offset=".5" stop-color="#1f3cff"/><stop offset="1" stop-color="#0a1a9e"/></linearGradient></defs>
       <circle cx="100" cy="84" r="68" fill="#ffc81a" stroke="${INK}" stroke-width="4"/>
@@ -1146,7 +1152,7 @@ window.STK=(()=>{
       <path d="M78 74Q80 44 100 42Q120 44 122 74Q112 58 100 58Q88 58 78 74Z" fill="url(#stkAyH)" stroke="${INK}" stroke-width="3"/>
       <path d="M90 104h20v22h-20Z" fill="#5b3220" stroke="${INK}" stroke-width="3"/><path d="M88 118Q100 126 112 118" stroke="#ffd24a" stroke-width="5" fill="none" stroke-linecap="round"/>
       <circle cx="78" cy="92" r="8" fill="none" stroke="#ffd24a" stroke-width="3.5"/><circle cx="122" cy="92" r="8" fill="none" stroke="#ffd24a" stroke-width="3.5"/>
-      ${BOX(22,146,156,34,'AYA NAKAMURA','#1f3cff','#ffc81a',-3)}`},
+      ${ALB(20,140,160,38,'NAKAMURA','#ffc81a','#6a4504',"Cinzel,serif",{sk:0,w:700,side:'#1f3cff'})}`},
     'a-booba':{n:'Booba',cv:'aae02d356314d4c8183c5d15f6f31053',a:`
       <path d="M30 150Q26 40 100 22Q174 40 170 150Z" fill="#141414" stroke="${INK}" stroke-width="4"/>
       <path d="M46 150L56 112Q70 80 98 34Q102 30 104 36L100 58L82 128L94 128L100 150Z" fill="#ece8e2" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
@@ -1154,7 +1160,7 @@ window.STK=(()=>{
       <path d="M66 112L88 62M74 118L94 72M134 112L112 62M126 118L106 72" stroke="${INK}" stroke-width="2" opacity=".55"/>
       <path d="M100 58L82 128H118Z" fill="#050505"/>
       <ellipse cx="91" cy="104" rx="5" ry="3" fill="#fff" opacity=".85"/><ellipse cx="109" cy="104" rx="5" ry="3" fill="#fff" opacity=".85"/>
-      ${BOX(40,142,120,38,'BOOBA','#f2f2f2','#0b0b0b',-3)}`},
+      ${ALB(40,140,120,38,'D.U.C','#0b0b0b','#f2f2f2',"Orbitron,sans-serif",{sk:0,w:900,side:'#3a3a3a'})}`},
     'a-pnl':{n:'PNL',cv:'6e14fef7ed2c5684a36badd00b693036',a:`
       <defs><linearGradient id="stkPnG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5aa5"/><stop offset=".55" stop-color="#ff7a3d"/><stop offset="1" stop-color="#ffd24a"/></linearGradient></defs>
       <circle cx="100" cy="84" r="70" fill="url(#stkPnG)" stroke="${INK}" stroke-width="4"/>
@@ -1163,7 +1169,7 @@ window.STK=(()=>{
       <rect x="54" y="68" width="18" height="14" rx="7" fill="#ff5aa5" stroke="#fff" stroke-width="2"/><rect x="76" y="68" width="18" height="14" rx="7" fill="#ff5aa5" stroke="#fff" stroke-width="2"/>
       <rect x="108" y="68" width="18" height="14" rx="7" fill="#ffb03a" stroke="#fff" stroke-width="2"/><rect x="130" y="68" width="18" height="14" rx="7" fill="#ffb03a" stroke="#fff" stroke-width="2"/>
       <path d="M58 72l6 -2M112 72l6 -2" stroke="#fff" stroke-width="2"/>
-      ${BOX(54,142,92,40,'PNL','#e8202c','#fff',-4)}`},
+      ${ALB(18,140,164,38,'DEUX FRÈRES','url(#stkPnG)','#fff',"'Archivo Black',Impact,sans-serif",{st:'#14101a',sw:4,side:'#8a1040'})}`},
     'a-michaeljackson':{n:'Michael Jackson',cv:'fb0a49a91ab8137ec9d028c4dbb04021',a:`
       <path d="M100 6L52 150H148Z" fill="#ffe680" opacity=".9" stroke="${INK}" stroke-width="3"/>
       <ellipse cx="100" cy="150" rx="54" ry="8" fill="#ffd24a" stroke="${INK}" stroke-width="3"/>
@@ -1176,7 +1182,7 @@ window.STK=(()=>{
       <rect x="91" y="132" width="5" height="8" fill="#fff"/><rect x="104" y="132" width="5" height="8" fill="#fff"/>
       <path d="M88 140L98 146L96 142ZM102 140L112 146L110 142Z" fill="${INK}" stroke="${INK}" stroke-width="3"/>
       ${spark(60,40,7,'#fff')}${spark(150,70,6,'#fff')}
-      ${BOX(16,150,168,32,'MICHAEL JACKSON','#c8121d','#fff',-3)}`},
+      ${ALB(42,146,116,40,'BAD','#0b0b0b','#e8202c',"'Permanent Marker',cursive",{sk:-4,sz:36,pad:40,side:'#c8121d',deco:'<path d="M118 150l4 -8l4 6l4 -8l4 8l4 -6l4 8Z" fill="#ffd24a" stroke="#000" stroke-width="1.5"/>'})}`},
     'a-drake':{n:'Drake',cv:'56bdb7a86a27fadb96332c0c8f1b8e81',a:`
       <defs><linearGradient id="stkDrT" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6d747b"/><stop offset=".4" stop-color="#e3e6e8"/><stop offset="1" stop-color="#5a6168"/></linearGradient></defs>
       <path d="M96 4H104V40H96Z" fill="url(#stkDrT)" stroke="${INK}" stroke-width="3"/>
@@ -1185,7 +1191,7 @@ window.STK=(()=>{
       <path d="M22 92H178L168 106H32Z" fill="url(#stkDrT)" stroke="${INK}" stroke-width="4"/>
       <path d="M78 106H122L118 150H82Z" fill="url(#stkDrT)" stroke="${INK}" stroke-width="4"/>
       <g transform="translate(150 40)"><circle cx="0" cy="-20" r="6" fill="${INK}"/><path d="M-6 -14h12l2 14h-16Z" fill="${INK}"/><path d="M-8 0h14l6 16l-4 2l-6 -12h-6l-2 12h-4Z" fill="${INK}"/><path d="M6 -10l8 6" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></g>
-      ${BOX(42,142,116,40,'DRAKE','#14161a','#fff',-3)}`},
+      ${ALB(38,140,124,40,'VIEWS','#9aa3ab','#fff',"'Playfair Display',Georgia,serif",{sk:0,w:900,st:'#2b3036',sw:4,side:'#2b3036'})}`},
     'a-rihanna':{n:'Rihanna',cv:'91276466fbc876d96be9e6926060af60',a:`
       <path d="M22 64Q24 14 100 12Q176 14 178 64Q164 54 150 64Q136 54 122 64Q110 54 100 64Q90 54 78 64Q64 54 50 64Q36 54 22 64Z" fill="#d7141f" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
       <path d="M100 12V64M50 64Q60 30 100 12M150 64Q140 30 100 12" stroke="${INK}" stroke-width="3" fill="none"/>
@@ -1194,7 +1200,7 @@ window.STK=(()=>{
       <path d="M86 70Q76 90 80 120" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/>
       <path d="M104 106L100 112" stroke="#fff" stroke-width="2.5"/>
       ${[[40,80],[60,96],[150,84],[164,104],[136,108],[30,110]].map(([x,y])=>`<line x1="${x}" y1="${y}" x2="${x-4}" y2="${y+12}" stroke="#5fc4ff" stroke-width="3.5" stroke-linecap="round"/>`).join('')}
-      ${BOX(30,144,140,38,'RIHANNA','#d7141f','#fff',-3)}`},
+      ${ALB(36,142,128,40,'ANTI','#f4f1ec','#141014',"'Playfair Display',Georgia,serif",{sk:0,w:900,pad:30,side:'#d7141f',deco:'<path d="M36 142H164V150Q158 162 152 150V148Q146 160 140 148Q130 166 120 148Q110 158 104 148Q92 168 82 148Q74 158 66 148Q56 164 48 148Q42 156 36 150Z" fill="#d7141f"/>'})}`},
     'a-daftpunk':{n:'Daft Punk',cv:'311bba0fc112d15f72c8b5a65f0456c1',a:`
       <defs><linearGradient id="stkDpO" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".45" stop-color="#d9a21a"/><stop offset=".7" stop-color="#ffe680"/><stop offset="1" stop-color="#8a5a06"/></linearGradient>
       <linearGradient id="stkDpS" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#8f99a3"/><stop offset=".7" stop-color="#eef2f5"/><stop offset="1" stop-color="#5d6670"/></linearGradient></defs>
@@ -1204,7 +1210,7 @@ window.STK=(()=>{
       <path d="M100 92Q100 34 140 30Q178 34 176 92V118Q138 132 100 118Z" fill="url(#stkDpS)" stroke="${INK}" stroke-width="4"/>
       <path d="M106 74Q138 66 170 74L168 88Q138 96 108 88Z" fill="#0b0b10"/><path d="M112 76Q140 72 164 76" stroke="#ff3d3d" stroke-width="2" fill="none" opacity=".8"/>
       <path d="M44 42Q56 34 72 34M120 42Q132 34 148 34" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
-      ${BOX(26,142,148,38,'DAFT PUNK','#0b0b10','#ffd24a',-3)}`},
+      ${ALB(20,140,160,40,'R.A.M','#0b0b10','url(#stkDpO)',"Orbitron,sans-serif",{sk:0,w:900,side:'#5d6670'})}`},
     'a-brunomars':{n:'Bruno Mars',cv:'012b27906b430a37ec1d8f793d5c4fa6',a:`
       <path d="M100 8L120 30L150 22L146 52L176 66L148 82L156 112L126 104L100 128L74 104L44 112L52 82L24 66L54 52L50 22L80 30Z" fill="#ffd24a" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
       <circle cx="100" cy="44" r="15" fill="${INK}"/>${[[-12,-8],[-6,-14],[2,-15],[10,-12],[14,-5]].map(([x,y])=>`<circle cx="${100+x}" cy="${44+y}" r="5.5" fill="${INK}"/>`).join('')}
@@ -1214,7 +1220,7 @@ window.STK=(()=>{
       <circle cx="47" cy="44" r="5" fill="#a5643a" stroke="${INK}" stroke-width="2"/><circle cx="153" cy="44" r="5" fill="#a5643a" stroke="${INK}" stroke-width="2"/>
       <path d="M90 62Q100 80 110 62" stroke="#ffd24a" stroke-width="3" fill="none"/>
       <path d="M80 100H120L118 150H104L100 112L96 150H82Z" fill="#d7141f" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
-      ${BOX(26,142,148,38,'BRUNO MARS','#0d5a2c','#ffd24a',-3)}`},
+      ${ALB(22,144,156,38,'24K MAGIC','#b3122a','#ffd24a',"Cinzel,serif",{sk:0,w:700,side:'#0d5a2c',deco:'<rect x="22" y="144" width="10" height="38" fill="#0d5a2c"/><rect x="168" y="144" width="10" height="38" fill="#0d5a2c"/>'})}`},
     'a-niska':{n:'Niska',cv:'dd1a22d5a714f82acdfdebcd8fb7fa4d',a:`
       <defs><linearGradient id="stkNsB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a5a1a"/><stop offset=".5" stop-color="#e8c36a"/><stop offset="1" stop-color="#7a5a1a"/></linearGradient></defs>
       <path d="M72 46Q72 18 100 18Q128 18 128 46Z" fill="#4b5a2a" stroke="${INK}" stroke-width="4"/><rect x="66" y="42" width="68" height="8" rx="3" fill="#3a4520" stroke="${INK}" stroke-width="3"/>
@@ -1222,8 +1228,9 @@ window.STK=(()=>{
       <path d="M58 150Q54 92 72 78H128Q146 92 142 150Z" fill="#4b5a2a" stroke="${INK}" stroke-width="4"/>
       <rect x="74" y="92" width="52" height="40" rx="4" fill="#3a4520" stroke="${INK}" stroke-width="3"/>${[80,94,108].map(x=>`<rect x="${x}" y="96" width="12" height="14" rx="2" fill="#56662f" stroke="${INK}" stroke-width="2"/>`).join('')}
       <path d="M66 80L134 136" stroke="#5a3a1a" stroke-width="10"/>${[...Array(8)].map((_,i)=>`<rect x="${70+i*8}" y="${76+i*6.6}" width="5" height="12" rx="2.5" fill="url(#stkNsB)" stroke="${INK}" stroke-width="1.2" transform="rotate(40 ${72+i*8} ${82+i*6.6})"/>`).join('')}
-      ${BOX(36,142,128,40,'NISKA','#d2121c','#0b0b0b',-3)}`},
+      ${ALB(22,140,156,40,'COMMANDO','#4b5a2a','#f2e9c8',"Anton,Impact,sans-serif",{sk:0,side:'#d2121c',st:'#14101a',sw:4})}`},
     'a-josman':{n:'Josman',cv:'d19dcaff1abd9bce0864262ad90f2b2e',a:`
+      <defs><linearGradient id="stkJoF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb03a"/><stop offset=".55" stop-color="#f05a14"/><stop offset="1" stop-color="#8c0f0a"/></linearGradient></defs>
       <path d="M30 150V40M30 60L14 40M30 80L48 56M30 96L12 82M170 150V30M170 54L186 34M170 76L150 52M170 100L188 86" stroke="${INK}" stroke-width="5" stroke-linecap="round" fill="none"/>
       <ellipse cx="100" cy="150" rx="76" ry="10" fill="#efefef" stroke="${INK}" stroke-width="3"/>
       <circle cx="100" cy="36" r="13" fill="${INK}"/><path d="M90 30Q100 18 112 28V36H88Z" fill="#222"/>
@@ -1231,14 +1238,14 @@ window.STK=(()=>{
       <path d="M86 136V150H96V136ZM104 136V150H114V136Z" fill="${INK}"/>
       <g transform="translate(140 112)"><path d="M0 0V34" stroke="#2b5a2b" stroke-width="3"/><path d="M0 14q-10 -4 -12 4q8 2 12 -4Z" fill="#2b5a2b"/>
       <path d="M0 -14C-12 -14 -14 -2 -8 4C-4 8 4 8 8 4C14 -2 12 -14 0 -14Z" fill="#0b0b0b" stroke="#e8202c" stroke-width="2"/><path d="M-6 -6Q0 -12 6 -6Q0 0 -6 -6Z" fill="#3a0a0a"/></g>
-      ${BOX(30,144,140,38,'JOSMAN','#f05a14','#0b0b0b',-3)}`},
+      ${ALB(40,140,120,42,'J.O.$','url(#stkJoF)','#fff',"UnifrakturMaguntia,serif",{sk:0,sz:40,pad:30,st:'#000',sw:4,side:'#0b0b0b'})}`},
     'a-laylow':{n:'Laylow',cv:'91fdc748a9844fb4ce498d80afa3ae62',a:`
       <path d="M50 150Q44 110 58 92Q46 78 48 56Q54 18 96 16Q138 18 144 58Q148 86 132 102Q150 116 150 150Z" fill="#06180c" stroke="${INK}" stroke-width="4"/>
       <path d="M52 58Q96 46 146 58L144 80Q96 92 54 80Z" fill="#3cff7a" stroke="${INK}" stroke-width="4"/>
       <path d="M60 64Q96 56 138 64" stroke="#eaffef" stroke-width="3" fill="none"/>
       ${[...Array(9)].map((_,i)=>`<text x="${58+i*10}" y="${110+(i*17%30)}" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#3cff7a" opacity=".8">${'01'[i%2]}</text>`).join('')}
       <g transform="translate(150 30)"><path d="M-20 10Q-8 -6 10 2Q18 -6 24 0Q14 4 14 10Q6 18 -10 16Z" fill="${INK}"/><circle cx="12" cy="1" r="1.6" fill="#3cff7a"/><path d="M-4 16l-4 8M4 16l2 8" stroke="${INK}" stroke-width="2.5"/></g>
-      ${BOX(34,142,132,40,'LAYLOW','#050505','#3cff7a',-3)}`},
+      ${ALB(28,140,144,40,'TRINITY','#050505','#3cff7a',"'IBM Plex Mono',monospace",{sk:0,w:600,side:'#0f7a32'})}`},
     'a-justinbieber':{n:'Justin Bieber',cv:'340283aafac320864b207c420124ee46',a:`
       <circle cx="100" cy="80" r="66" fill="#f7b6c6" stroke="${INK}" stroke-width="4"/>
       <path d="M99 26Q90 26 88 40L82 92Q78 108 70 118L64 150H99Z" fill="#f0d2be" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
@@ -1247,7 +1254,7 @@ window.STK=(()=>{
       <path d="M76 118Q82 106 90 108M124 118Q118 106 110 108" stroke="${INK}" stroke-width="2.5" fill="none"/>
       <path d="M80 130l6 -4M78 138l6 -4M120 126l6 4" stroke="#2b2b2b" stroke-width="2"/>
       <path d="M96 100h8M100 96v12" stroke="#2b2b2b" stroke-width="2"/>
-      ${BOX(14,144,172,36,'JUSTIN BIEBER','#ff5aa5','#fff',-3)}`},
+      ${ALB(26,140,148,40,'PURPOSE','#f4f1ec','#141014',"'Playfair Display',Georgia,serif",{sk:0,w:900,side:'#ff5aa5'})}`},
     'a-plk':{n:'PLK',cv:'5c4650e9550bf102026bcacfc67f6dac',a:`
       <defs><linearGradient id="stkPlL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe14a"/><stop offset="1" stop-color="#e08a12"/></linearGradient>
       <linearGradient id="stkPlF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a06"/><stop offset=".5" stop-color="#fff0a0"/><stop offset="1" stop-color="#8a5a06"/></linearGradient></defs>
@@ -1258,7 +1265,7 @@ window.STK=(()=>{
       <path d="M50 80Q60 74 72 78M112 80Q122 74 134 78" stroke="#fff" stroke-width="3" opacity=".8" fill="none" stroke-linecap="round"/>
       <path d="M88 128Q100 134 112 128" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
       <path d="M112 128Q132 120 140 104Q150 90 166 92" stroke="#7fd0ff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".85"/>
-      ${BOX(54,142,92,40,'PLK','#ffd21a','#0b0b0b',-3)}`},
+      ${ALB(22,140,156,40,'PLATINUM','#ffd21a','#0b0b0b',"'Archivo Black',Impact,sans-serif",{side:'#e08a12'})}`},
     /* playlists et styles */
     'c-rapfr':{cv:'e7c0ab17c603ca4d76ccd18350d3a7d2',n:'Rap FR',sh:`M100 16C150 16 186 46 186 88C186 130 150 158 100 158C92 158 84 157 76 155L36 182L46 146C26 132 14 112 14 88C14 46 50 16 100 16Z`,a:`
       <rect width="200" height="200" fill="#f5f3ee"/><rect width="66" height="200" fill="#1f3fbf"/><rect x="134" width="66" height="200" fill="#e0202f"/>
