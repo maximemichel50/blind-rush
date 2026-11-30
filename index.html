@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Anton&family=Archivo+Black&family=Bungee&family=Monoton&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Anton&family=Archivo+Black&family=Bungee&family=Monoton&family=Permanent+Marker&family=Cinzel:wght@700&family=Orbitron:wght@900&family=Playfair+Display:wght@900&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <style>
 /* VOICE: gig poster energy, loud but clean
    IDEA: a vinyl on a turntable — the record spins while you guess
@@ -505,6 +505,12 @@ body[data-screen]:not([data-screen=home]) .accbtn,body[data-screen=home]:not([da
 @media(min-width:700px){.stkz0{width:96px;height:96px;top:-8px;right:-8px}.stkz1{left:-24px;width:92px;height:92px;top:calc(50% - 7px - 104px)}.stkz2{width:100px;height:100px}}
 .stk .stkspk{animation:stkTw 1.6s ease-in-out infinite}@keyframes stkTw{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.stk .stkspk{animation:none}}
+.dhalo.prisme{animation:haloHue 6s linear infinite}@keyframes haloHue{to{filter:blur(16px) hue-rotate(360deg)}}
+.halos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:8px 0 18px}
+.halo{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:inherit;font:inherit;text-align:center;cursor:pointer}
+.halo i{width:58px;height:58px;border-radius:50%;filter:blur(2px);display:block;margin-bottom:4px}.halo b{font:600 13px var(--fd,sans-serif);text-transform:uppercase;line-height:1.1}.halo small{font-size:11px;color:var(--muted)}
+.halo.lock{opacity:.5;cursor:default}.halo.stkon{border-color:#ff3d9a;background:rgba(255,61,154,.12);border-radius:14px}
+.bdc .stkb{width:74px!important;height:84px!important}.bdgtag .stkb{width:36px!important;height:42px!important}
 .stkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:8px 0 14px}
 .stkc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:inherit;font:inherit;text-align:center;cursor:pointer}
 .stkc .stk{width:76px;height:76px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}.stkc b{font:600 14px var(--fd,sans-serif);line-height:1.1;text-transform:uppercase}.stkc small{font-size:12px;color:var(--muted)}
@@ -1111,152 +1117,169 @@ window.STK=(()=>{
   /* les dessins : sh = forme découpée, a = dessin (fond compris), n = nom */
   const D={
     'a-jul':{n:'Jul',sh:circ(100,100,88),a:`
-      <rect width="200" height="200" fill="#2ea8ea"/>
-      ${[30,62,94,126,158].map(x=>`<rect x="${x}" y="0" width="14" height="200" fill="#fff" opacity=".22"/>`).join('')}
-      <path d="M78 104L122 104L158 160L42 160Z" fill="#c8ff4a" opacity=".55"/>
-      <ellipse cx="100" cy="74" rx="27" ry="22" fill="#bff4ff" stroke="${INK}" stroke-width="5"/>
-      <path d="M88 64Q94 58 102 58" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <ellipse cx="100" cy="92" rx="62" ry="17" fill="#eef2f6" stroke="${INK}" stroke-width="5"/>
-      <ellipse cx="100" cy="88" rx="44" ry="6" fill="#c9d3dd"/>
-      ${[62,81,100,119,138].map(x=>`<circle cx="${x}" cy="97" r="4.5" fill="#ffd23f" stroke="${INK}" stroke-width="2"/>`).join('')}
-      ${T(100,158,62,'JUL',{f:'Bungee,Impact,sans-serif',st:INK,sw:10,ls:3})}
-      ${M(100,180,12,"L'OVNI",INK,{ls:3})}`},
-    'a-ninho':{n:'Ninho',sh:`M18 38H182V88A12 12 0 0 0 182 112V162H18V112A12 12 0 0 0 18 88Z`,a:`
-      <defs><linearGradient id="stkNiG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".5" stop-color="#ffc93c"/><stop offset="1" stop-color="#b9780f"/></linearGradient></defs>
-      <rect width="200" height="200" fill="#0f0d0b"/>
-      <rect x="18" y="38" width="164" height="18" fill="#c0121f"/>
-      ${M(100,51.5,11,'M.I.L.S','#fff',{ls:6})}
-      <path d="M76 84L82 64L92 76L100 60L108 76L118 64L124 84Z" fill="url(#stkNiG)" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
-      ${T(100,128,48,'NINHO',{fill:'url(#stkNiG)',st:'#000',sw:6,ls:2})}
-      ${[...Array(13)].map((_,i)=>`<ellipse cx="${34+i*11}" cy="${142+Math.sin(i/12*Math.PI)*6}" rx="6" ry="4" fill="none" stroke="#ffc93c" stroke-width="2.6"/>`).join('')}
-      ${M(100,158,10,'JEFE','#ffc93c',{ls:4})}`},
-    'a-ayanakamura':{n:'Aya Nakamura',sh:`M100 182C42 146 14 110 14 72C14 40 38 18 64 18C82 18 94 28 100 42C106 28 118 18 136 18C162 18 186 40 186 72C186 110 158 146 100 182Z`,a:`
-      <defs><linearGradient id="stkAyG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5bb0"/><stop offset="1" stop-color="#9b0f8f"/></linearGradient></defs>
-      <rect width="200" height="200" fill="url(#stkAyG)"/>
-      <circle cx="42" cy="86" r="22" fill="none" stroke="${INK}" stroke-width="13"/><circle cx="42" cy="86" r="22" fill="none" stroke="#ffcf3a" stroke-width="8"/>
-      <circle cx="158" cy="86" r="22" fill="none" stroke="${INK}" stroke-width="13"/><circle cx="158" cy="86" r="22" fill="none" stroke="#ffcf3a" stroke-width="8"/>
-      <path d="M72 128Q86 116 100 124Q114 116 128 128Q114 146 100 144Q86 146 72 128Z" fill="#e8123c" stroke="${INK}" stroke-width="4"/>
-      <path d="M74 128Q100 134 126 128" stroke="${INK}" stroke-width="3" fill="none"/>
-      ${T(100,98,58,'Aya',{f:"'Permanent Marker',cursive",st:INK,sw:9})}
-      ${M(100,46,10,'NAKAMURA','#fff',{ls:3})}
-      ${spark(150,40,7,'#fff')}${spark(56,140,5,'#ffcf3a')}`},
+      <defs><radialGradient id="stkJuN" cx=".5" cy=".75" r=".9"><stop offset="0" stop-color="#ff7a3d"/><stop offset=".25" stop-color="#c2269e"/><stop offset=".55" stop-color="#3a1a8f"/><stop offset="1" stop-color="#070722"/></radialGradient>
+      <radialGradient id="stkJuB" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#e8fbff"/><stop offset=".25" stop-color="#58d6ff"/><stop offset=".6" stop-color="#2346c8"/><stop offset="1" stop-color="#140c4a"/></radialGradient>
+      <linearGradient id="stkJuG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset=".5" stop-color="#f2b524"/><stop offset="1" stop-color="#8a5a06"/></linearGradient></defs>
+      <rect width="200" height="200" fill="url(#stkJuN)"/>
+      ${dots(40,3,'#fff',1.1)}
+      <ellipse cx="100" cy="150" rx="90" ry="26" fill="#ff9a3d" opacity=".25"/>
+      <circle cx="100" cy="104" r="46" fill="url(#stkJuB)" stroke="${INK}" stroke-width="4"/>
+      <path d="M72 96Q100 80 130 104Q104 98 88 116Z" fill="#fff" opacity=".25"/>
+      <ellipse cx="104" cy="112" rx="16" ry="5" fill="#d9e4ee" stroke="${INK}" stroke-width="2"/><path d="M96 111Q96 102 104 102Q112 102 112 111Z" fill="#8ff0ff" stroke="${INK}" stroke-width="2"/>
+      <path d="M100 117L94 132H114L108 117Z" fill="#c8ff4a" opacity=".6"/>
+      <path d="M80 76Q70 70 72 82" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
+      <path d="M52 132Q46 150 62 156Q84 164 100 158Q116 164 138 156Q154 150 148 132Q140 146 122 146Q108 146 100 152Q92 146 78 146Q60 146 52 132Z" fill="url(#stkJuG)" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+      ${[66,76,124,134].map(x=>`<path d="M${x} ${x<100?150:150}q${x<100?4:-4} -8 ${x<100?10:-10} -6" stroke="${INK}" stroke-width="2" fill="none"/>`).join('')}
+      ${T(100,52,40,'JUL',{f:"'Archivo Black',sans-serif",fill:'#fff',st:INK,sw:7,ls:4})}
+`},
+    'a-ninho':{n:'Ninho',sh:rr(14,22,172,156,22),a:`
+      <defs><linearGradient id="stkNiS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7fe0"/><stop offset="1" stop-color="#cfeaff"/></linearGradient></defs>
+      <rect width="200" height="200" fill="url(#stkNiS)"/>
+      <path d="M30 50q8 -10 20 -4q8 -10 20 0q10 0 8 8h-52q-4 -4 4 -4ZM124 40q6 -8 16 -3q8 -8 18 1q8 1 6 7h-44q-2 -4 4 -5Z" fill="#fff" opacity=".9"/>
+      <path d="M0 116Q40 96 80 104T150 98T200 108V200H0Z" fill="#b99a6b"/><path d="M0 122Q50 108 100 114T200 116V200H0Z" fill="#8f7547"/>
+      <g font-family="Anton,Impact,sans-serif" font-size="40" text-anchor="middle" letter-spacing="3">
+        <text x="103" y="111" fill="#7d8a99">NINHO</text><text x="101.5" y="109.5" fill="#aab6c4">NINHO</text><text x="100" y="108" fill="#fff">NINHO</text></g>
+      <path d="M94 118H106L170 200H30Z" fill="#3b3d42"/><path d="M94 118L30 200M106 118L170 200" stroke="#e9e9e9" stroke-width="2"/>
+      ${[[122,2,5],[132,2.6,8],[146,3.4,12],[166,4.6,18]].map(([y,w,h])=>`<rect x="${100-w-1}" y="${y}" width="${w}" height="${h}" fill="#ffc93c"/><rect x="${101}" y="${y}" width="${w}" height="${h}" fill="#ffc93c"/>`).join('')}
+      <g transform="translate(112 132)"><circle cx="0" cy="-12" r="2.6" fill="${INK}"/><path d="M-2 -9h4l1 9l3 8h-2l-3 -7l-2 7h-2l1 -8Z" fill="${INK}"/></g>
+      ${M(100,40,10,'DESTIN','#fff',{ls:6})}`},
+    'a-ayanakamura':{n:'Aya Nakamura',sh:rr(16,16,168,168,34),a:`
+      <defs><linearGradient id="stkAyH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fb6ff"/><stop offset=".5" stop-color="#1f3cff"/><stop offset="1" stop-color="#0a1a9e"/></linearGradient>
+      <linearGradient id="stkAyO" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff0a0"/><stop offset=".5" stop-color="#e6a91a"/><stop offset="1" stop-color="#fff0a0"/></linearGradient></defs>
+      <rect width="200" height="200" fill="#ffc81a"/>
+      <path d="M56 200Q50 150 60 110Q64 60 100 52Q136 60 140 110Q150 150 144 200Z" fill="url(#stkAyH)" stroke="${INK}" stroke-width="4"/>
+      <path d="M66 180Q60 130 72 96M134 180Q140 130 128 96M80 190Q74 140 84 104M120 190Q126 140 116 104" stroke="#8fd8ff" stroke-width="2.5" fill="none" opacity=".7"/>
+      <ellipse cx="100" cy="98" rx="24" ry="30" fill="#5b3220" stroke="${INK}" stroke-width="3.5"/>
+      <path d="M76 90Q78 60 100 58Q122 60 124 90Q112 72 100 72Q88 72 76 90Z" fill="url(#stkAyH)" stroke="${INK}" stroke-width="3"/>
+      <path d="M90 112Q100 118 110 112Q100 122 90 112Z" fill="#c2185b"/>
+      <path d="M90 126h20v14h-20Z" fill="#5b3220"/><path d="M86 136Q100 144 114 136" stroke="url(#stkAyO)" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <circle cx="76" cy="110" r="7" fill="none" stroke="url(#stkAyO)" stroke-width="3"/><circle cx="124" cy="110" r="7" fill="none" stroke="url(#stkAyO)" stroke-width="3"/>
+      <rect x="16" y="150" width="168" height="26" fill="#ffc81a" opacity=".92"/>
+      ${T(100,170,22,'NAKAMURA',{f:"Cinzel,'Playfair Display',serif",w:700,fill:'#6a4504',ls:4})}
+      ${T(100,40,13,'AYA',{f:"Cinzel,serif",w:700,fill:'#6a4504',ls:8})}`},
     'a-booba':{n:'Booba',sh:`M100 14L178 38L174 110C170 148 138 170 100 188C62 170 30 148 26 110L22 38Z`,a:`
-      <rect width="200" height="200" fill="#0b0b0c"/>
-      <path d="M100 14L178 38L174 110C170 148 138 170 100 188Z" fill="#1d1d20"/>
-      <path d="M62 82L58 48L78 64L100 40L122 64L142 48L138 82Z" fill="#e9e9ea" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
-      <rect x="62" y="82" width="76" height="9" fill="#b9b9bd"/>
-      ${[58,78,100,122,142].map((x,i)=>`<circle cx="${x}" cy="${[48,64,40,64,48][i]}" r="4.5" fill="#fff"/>`).join('')}
-      ${T(100,138,46,'BOOBA',{fill:'#f2f2f2',ls:2})}
-      <rect x="66" y="148" width="68" height="18" fill="#e9e9ea"/>
-      ${M(100,161,11,'LE DUC','#0b0b0c',{ls:3})}`},
+      <defs><linearGradient id="stkBoB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0b0c"/><stop offset=".55" stop-color="#1a0b0b"/><stop offset="1" stop-color="#9e1010"/></linearGradient>
+      <linearGradient id="stkBoG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a06"/><stop offset=".4" stop-color="#ffe680"/><stop offset=".6" stop-color="#e0a21a"/><stop offset="1" stop-color="#8a5a06"/></linearGradient></defs>
+      <rect width="200" height="200" fill="url(#stkBoB)"/>
+      ${[...Array(9)].map((_,i)=>`<path d="M${20+i*20} 200l8 -26l6 26" fill="#c81818" opacity=".55"/>`).join('')}
+      <rect x="70" y="40" width="60" height="8" rx="2" fill="url(#stkBoG)" stroke="#000" stroke-width="2"/><rect x="70" y="122" width="60" height="8" rx="2" fill="url(#stkBoG)" stroke="#000" stroke-width="2"/>
+      <rect x="74" y="48" width="5" height="74" fill="url(#stkBoG)"/><rect x="121" y="48" width="5" height="74" fill="url(#stkBoG)"/>
+      <path d="M84 50H116Q116 76 102 85Q116 94 116 120H84Q84 94 98 85Q84 76 84 50Z" fill="#cfe3ea" fill-opacity=".25" stroke="#e6eef2" stroke-width="2.5"/>
+      <path d="M88 64H112Q108 76 100 82Q92 76 88 64ZM100 90L101 110L112 118H88L99 110Z" fill="#f2c14e"/>
+      ${T(100,156,26,'BOOBA',{f:"Orbitron,'Archivo Black',sans-serif",w:900,fill:'#f2f2f2',ls:3})}
+      ${M(100,172,9,'TEMPS MORT','#f2c14e',{ls:3})}`},
     'a-pnl':{n:'PNL',sh:circ(100,100,88),a:`
-      <defs><linearGradient id="stkPnG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071537"/><stop offset="1" stop-color="#2a63c6"/></linearGradient></defs>
-      <rect width="200" height="200" fill="url(#stkPnG)"/>
-      ${dots(24,7,'#cfe0ff',1.2)}
-      <circle cx="136" cy="56" r="26" fill="#f6ecc9"/><circle cx="124" cy="50" r="24" fill="#0c1f4d"/>
-      <path d="M100 58L104 96L112 150L120 176H80L88 150L96 96Z" fill="${INK}"/><rect x="90" y="110" width="20" height="5" fill="${INK}"/><path d="M86 150Q100 132 114 150" fill="#2a63c6"/>
-      ${[[20,128,26,60],[46,112,22,80],[132,120,24,70],[156,104,30,90]].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#0a1430"/>${[...Array(6)].map((_,i)=>`<rect x="${x+4+(i%2)*(w/2)}" y="${y+6+(i>>1)*12}" width="5" height="5" fill="#ffd66b" opacity="${(i*37%5)/5+.2}"/>`).join('')}`).join('')}
-      ${T(100,104,50,'PNL',{f:"'Archivo Black',sans-serif",st:INK,sw:8,ls:2})}
-      ${M(100,182,12,'QLF','#f6ecc9',{ls:5})}`},
-    'a-michaeljackson':{n:'Michael Jackson',sh:rr(16,16,168,168,30),a:`
-      <rect width="200" height="200" fill="#0d0b0c"/>
-      <path d="M100 0L40 200H160Z" fill="#fff" opacity=".08"/>
-      <path d="M0 150L200 110V200H0Z" fill="#c8121d"/>
-      <path d="M86 132V84Q86 78 92 78Q98 78 98 84V72Q98 66 104 66Q110 66 110 72V76Q110 70 116 70Q122 70 122 76V84Q122 78 128 78Q134 78 134 84V118Q134 140 112 146L96 146Q90 142 84 132L70 112Q66 104 74 102Q80 100 86 110Z" fill="#f7f7f7" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
-      ${[[96,92],[104,100],[112,88],[120,98],[110,114],[98,120],[122,120],[90,106],[114,130],[104,132],[126,106]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.2" fill="#9aa3ad"/>`).join('')}
-      ${spark(70,96,7,'#fff')}${spark(156,70,6,'#fff')}${spark(146,96,4,'#fff')}
-      <g transform="rotate(-12 54 52)"><ellipse cx="54" cy="62" rx="40" ry="9" fill="#f2f2f2" stroke="${INK}" stroke-width="3"/><path d="M32 60Q30 34 40 30Q54 38 68 30Q78 34 76 60Z" fill="#f2f2f2" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M32 52Q54 58 76 52V60Q54 66 32 60Z" fill="${INK}"/></g>
-      ${T(100,174,20,'MICHAEL JACKSON',{f:"'Barlow Condensed',sans-serif",w:700,fill:'#fff',ls:.5,st:INK,sw:5})}
-      ${M(150,40,8,'KING','#fff',{ls:2})}${M(150,50,8,'OF POP','#fff',{ls:1})}`},
-    'a-drake':{n:'Drake',sh:poly(6,90,0),a:`
-      <defs><linearGradient id="stkDrG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa3b8"/><stop offset=".6" stop-color="#d9c2a6"/><stop offset="1" stop-color="#3b4654"/></linearGradient></defs>
-      <rect width="200" height="200" fill="url(#stkDrG)"/>
-      <path d="M100 12L102 50H98Z" fill="#141a22"/><rect x="96" y="48" width="8" height="20" fill="#141a22"/>
-      <ellipse cx="100" cy="72" rx="20" ry="7" fill="#141a22"/><rect x="93" y="76" width="14" height="10" fill="#141a22"/>
-      <path d="M95 86L90 180H110L105 86Z" fill="#141a22"/>
-      <circle cx="116" cy="60" r="3.5" fill="#141a22"/><path d="M114 64L119 64L120 70L126 74L125 76L118 74Z" fill="#141a22"/>
-      <path d="M10 160V140H24V150H34V132H48V152H60V144H72V160ZM128 160V146H140V128H152V150H162V138H176V148H190V160Z" fill="#202833"/>
-      <rect x="0" y="156" width="200" height="44" fill="#202833"/>
-      ${T(100,150,40,'DRAKE',{fill:'#fff',st:'#141a22',sw:7,ls:3})}
-      ${M(100,176,12,'6IX','#d9c2a6',{ls:6})}`},
-    'a-rihanna':{n:'Rihanna',sh:`M56 22H144L186 70L100 186L14 70Z`,a:`
-      <defs><linearGradient id="stkRiG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3173e"/><stop offset="1" stop-color="#5a0417"/></linearGradient></defs>
-      <rect width="200" height="200" fill="url(#stkRiG)"/>
-      <path d="M56 22L78 70L100 22L122 70L144 22M14 70H186M78 70L100 186L122 70" stroke="#fff" stroke-opacity=".18" stroke-width="2" fill="none"/>
-      ${[[40,40],[62,96],[138,92],[160,46],[150,120],[52,124],[120,40]].map(([x,y])=>`<line x1="${x}" y1="${y}" x2="${x-5}" y2="${y+14}" stroke="#bfe7ff" stroke-width="3" stroke-linecap="round" opacity=".8"/>`).join('')}
-      <g transform="translate(0 -26) scale(1)"><path d="M48 92Q50 52 100 50Q150 52 152 92Q140 84 126 92Q113 84 100 92Q87 84 74 92Q61 84 48 92Z" fill="${INK}" stroke="#fff" stroke-width="3"/>
-      <path d="M100 50V92M74 92Q80 66 100 50M126 92Q120 66 100 50" stroke="#e3173e" stroke-width="3" fill="none"/>
-      <path d="M100 92V108Q100 116 92 116Q86 116 86 110" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g>
-      ${T(100,104,30,'RIHANNA',{f:"'Barlow Condensed',sans-serif",w:700,fill:'#fff',st:INK,sw:6,ls:3})}
-      ${M(100,122,10,'ELLA ELLA EH','#ffd0da',{ls:1})}`},
-    'a-daftpunk':{n:'Daft Punk',sh:rr(14,14,172,172,24),a:`
-      <defs><linearGradient id="stkDpG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff3d6e"/><stop offset=".25" stop-color="#ffb020"/><stop offset=".5" stop-color="#3dff9a"/><stop offset=".75" stop-color="#2fb7ff"/><stop offset="1" stop-color="#a24bff"/></linearGradient>
-      <linearGradient id="stkDpO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset="1" stop-color="#c98a12"/></linearGradient></defs>
-      <rect width="200" height="200" fill="#07070a"/>
-      ${[...Array(9)].map((_,i)=>`<line x1="100" y1="30" x2="${-20+i*30}" y2="200" stroke="url(#stkDpG)" stroke-width="1.5" opacity=".35"/>`).join('')}
-      <path d="M100 30L160 120H40Z" fill="#07070a" stroke="url(#stkDpG)" stroke-width="4" stroke-linejoin="round"/>
-      ${[1,2,3,4].map(i=>`<line x1="${100-i*12}" y1="${30+i*18}" x2="${100+i*12}" y2="${30+i*18}" stroke="url(#stkDpG)" stroke-width="2"/>`).join('')}
-      <rect x="30" y="134" width="140" height="20" rx="10" fill="#111" stroke="#c9d1d9" stroke-width="3"/>
-      ${M(100,148,10,'ONE MORE TIME','#ff3d3d',{ls:1.5})}
-      ${T(100,180,26,'DAFT PUNK',{f:'Bungee,Impact,sans-serif',fill:'url(#stkDpO)',st:'#000',sw:4,ls:1})}`},
-    'a-brunomars':{n:'Bruno Mars',sh:star(12,92,78),a:`
-      <defs><linearGradient id="stkBmG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".55" stop-color="#ffc83a"/><stop offset="1" stop-color="#b8770c"/></linearGradient>
-      <radialGradient id="stkBmP" cx=".35" cy=".35"><stop offset="0" stop-color="#ff8a4a"/><stop offset="1" stop-color="#b02a0c"/></radialGradient></defs>
-      <rect width="200" height="200" fill="#3b1470"/>
-      <circle cx="100" cy="100" r="78" fill="#5a22a8"/>
-      <circle cx="100" cy="76" r="30" fill="url(#stkBmP)" stroke="${INK}" stroke-width="4"/>
-      <circle cx="90" cy="68" r="5" fill="#8a1f08" opacity=".7"/><circle cx="110" cy="86" r="7" fill="#8a1f08" opacity=".6"/><circle cx="108" cy="64" r="3" fill="#8a1f08" opacity=".7"/>
-      <ellipse cx="100" cy="80" rx="52" ry="11" fill="none" stroke="url(#stkBmG)" stroke-width="5" transform="rotate(-14 100 80)"/>
-      <path d="M58 70Q100 54 142 70" fill="none" stroke="url(#stkBmP)" stroke-width="6" transform="rotate(-14 100 80)"/>
-      ${T(100,140,40,'24K',{fill:'url(#stkBmG)',st:INK,sw:7,ls:2})}
-      ${T(100,164,22,'BRUNO MARS',{f:"'Barlow Condensed',sans-serif",w:700,fill:'#fff',ls:2})}
-      ${spark(48,52,7,'#ffe27a')}${spark(156,128,6,'#ffe27a')}`},
-    'a-niska':{n:'Niska',sh:rr(30,12,140,176,42),a:`
-      <rect width="200" height="200" fill="#4e5b2c"/>
-      <path d="M10 40Q40 20 70 44T120 40Q150 30 170 60L180 90Q140 80 120 100T60 96Q30 110 10 90Z" fill="#6f7d3a"/>
-      <path d="M20 130Q50 112 90 128T150 124Q178 120 190 150V190H10Z" fill="#2f3a1c"/>
-      <path d="M100 96Q130 84 160 104Q150 130 120 126Q96 124 100 96Z" fill="#8c8a58"/>
-      <path d="M40 150Q60 140 76 160Q60 176 40 168Z" fill="#8c8a58"/>
-      <circle cx="100" cy="32" r="8" fill="none" stroke="${INK}" stroke-width="4"/>
-      <circle cx="100" cy="32" r="8" fill="none" stroke="#d6d6d6" stroke-width="2"/>
-      <path d="${star(5,13,5.5)}" transform="translate(0 -40)" fill="#f2e9c8" stroke="${INK}" stroke-width="2"/>
-      ${T(100,116,46,'NISKA',{fill:'#f2e9c8',st:INK,sw:7,ls:2})}
-      <rect x="52" y="128" width="96" height="18" fill="${INK}"/>
-      ${M(100,141,11,'COMMANDO','#f2e9c8',{ls:3})}
-      ${M(100,168,11,'CHARO','#f2e9c8',{ls:5})}`},
+      <rect width="200" height="200" fill="#0b0b0e"/>
+      <path d="M100 30C66 30 50 56 50 92C50 134 72 160 100 160Z" fill="#ff5aa5"/><path d="M100 30C134 30 150 56 150 92C150 134 128 160 100 160Z" fill="#e8202c"/>
+      <path d="M100 30C66 30 50 56 50 92C50 134 72 160 100 160C128 160 150 134 150 92C150 56 134 30 100 30Z" fill="none" stroke="${INK}" stroke-width="4"/>
+      <path d="M58 58Q70 24 100 26Q132 24 142 58Q120 42 100 46Q80 42 58 58Z" fill="${INK}"/>
+      <rect x="58" y="80" width="38" height="28" rx="12" fill="#ffd21a" stroke="${INK}" stroke-width="4"/><rect x="104" y="80" width="38" height="28" rx="12" fill="#ffd21a" stroke="${INK}" stroke-width="4"/><path d="M96 90h8" stroke="${INK}" stroke-width="4"/>
+      <path d="M64 86l8 -2M110 86l8 -2" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      <path d="M86 132Q100 140 114 132" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>
+      ${T(100,186,30,'PNL',{f:"'Archivo Black',sans-serif",fill:'#fff',st:INK,sw:5,ls:6})}
+`},
+    'a-michaeljackson':{n:'Michael Jackson',sh:rr(16,16,168,168,24),a:`
+      <defs><linearGradient id="stkMjG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset=".45" stop-color="#d9a21a"/><stop offset="1" stop-color="#7a4f05"/></linearGradient></defs>
+      <rect width="200" height="200" fill="#0b0a0c"/>
+      <path d="M100 20L46 190H154Z" fill="#fff" opacity=".07"/>
+      <rect x="26" y="26" width="148" height="148" rx="14" fill="none" stroke="url(#stkMjG)" stroke-width="3"/><rect x="32" y="32" width="136" height="136" rx="10" fill="none" stroke="url(#stkMjG)" stroke-width="1"/>
+      ${[[26,26],[174,26],[26,174],[174,174]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="url(#stkMjG)" stroke="#000" stroke-width="1.5"/>`).join('')}
+      <path d="M84 52L88 40L96 48L100 36L104 48L112 40L116 52Z" fill="url(#stkMjG)" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+      <g transform="translate(0 -6)"><path d="M86 140V92Q86 86 92 86Q98 86 98 92V80Q98 74 104 74Q110 74 110 80V84Q110 78 116 78Q122 78 122 84V92Q122 86 128 86Q134 86 134 92V126Q134 146 112 150L98 150Q90 148 84 138L72 120Q68 112 76 110Q82 108 86 118Z" fill="#f7f7f7" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+      ${[[94,98],[104,104],[112,94],[120,104],[110,118],[98,124],[124,120],[92,112],[114,134],[104,138],[126,96],[96,88],[118,86],[106,88]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.3" fill="#a9b6c2"/>`).join('')}</g>
+      ${spark(66,80,7,'#fff')}${spark(146,70,6,'#fff')}${spark(150,124,4,'#fff')}
+      ${T(100,166,13,'MICHAEL JACKSON',{f:"'Barlow Condensed',sans-serif",w:600,fill:'url(#stkMjG)',ls:3})}`},
+    'a-drake':{n:'Drake',sh:rr(14,14,172,172,26),a:`
+      <defs><linearGradient id="stkDrS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c6670"/><stop offset=".6" stop-color="#9aa3ab"/><stop offset="1" stop-color="#c9ced2"/></linearGradient>
+      <linearGradient id="stkDrT" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6d747b"/><stop offset=".4" stop-color="#d7dbde"/><stop offset="1" stop-color="#5a6168"/></linearGradient></defs>
+      <rect width="200" height="200" fill="url(#stkDrS)"/>
+      <path d="M0 40Q40 20 90 36T200 30V0H0Z" fill="#3e464e" opacity=".6"/><path d="M0 70Q60 50 120 66T200 60" stroke="#707a84" stroke-width="10" fill="none" opacity=".4"/>
+      <path d="M96 0H104V40H96Z" fill="url(#stkDrT)"/>
+      <path d="M40 60Q40 48 100 46Q160 48 160 60V70H40Z" fill="url(#stkDrT)" stroke="#2b3036" stroke-width="2"/>
+      <rect x="40" y="70" width="120" height="16" fill="#1f2328"/>${[...Array(12)].map((_,i)=>`<rect x="${44+i*10}" y="73" width="6" height="10" fill="#7c8a96" opacity=".7"/>`).join('')}
+      <path d="M36 86H164L156 100H44Z" fill="url(#stkDrT)" stroke="#2b3036" stroke-width="2"/>
+      <path d="M78 100H122L116 200H84Z" fill="url(#stkDrT)" stroke="#2b3036" stroke-width="2"/><path d="M100 100V200" stroke="#2b3036" stroke-width="1.5" opacity=".5"/>
+      <g transform="translate(150 86)"><circle cx="0" cy="-10" r="3.2" fill="#14161a"/><path d="M-3 -7h6l1 7h-8Z" fill="#14161a"/><path d="M-4 0h8l2 7l-2 1l-2 -5h-4l-1 6h-2Z" fill="#14161a"/></g>
+      ${T(100,150,34,'Drake',{f:"'Playfair Display',Georgia,serif",w:900,fill:'#fff',st:'#2b3036',sw:5,tr:''})}
+      ${M(100,170,9,'VIEWS FROM THE 6','#fff',{ls:1.5})}`},
+    'a-rihanna':{n:'Rihanna',sh:rr(18,18,164,164,28),a:`
+      <defs><linearGradient id="stkRiC" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a06"/><stop offset=".45" stop-color="#ffe680"/><stop offset="1" stop-color="#b8800f"/></linearGradient></defs>
+      <rect width="200" height="200" fill="#f4f1ec"/>
+      <path transform="scale(1 .82)" d="M0 0H200V70Q194 96 188 70V120Q182 132 176 118V84Q170 70 160 90V150Q154 164 148 148V96Q140 84 132 98V110Q126 124 120 108V92Q108 84 100 104V136Q94 150 88 134V96Q78 86 70 98V160Q64 174 58 158V92Q50 82 42 96V116Q36 128 30 112V84Q20 76 12 90V128Q6 140 0 124Z" fill="#d7141f"/>
+      <path d="M60 46L68 26L80 40L100 20L120 40L132 26L140 46Z" fill="url(#stkRiC)" stroke="#5a0a0a" stroke-width="2.5" stroke-linejoin="round"/><rect x="58" y="46" width="84" height="12" rx="2" fill="url(#stkRiC)" stroke="#5a0a0a" stroke-width="2.5"/>
+      ${[72,86,100,114,128].map(x=>`<circle cx="${x}" cy="52" r="2" fill="#5a0a0a"/>`).join('')}
+      ${T(100,170,21,'RIHANNA',{f:"'Playfair Display',Georgia,serif",w:900,fill:'#141014',ls:4})}`},
+    'a-daftpunk':{n:'Daft Punk',sh:`M28 124Q26 30 100 26Q174 30 172 124V150Q172 176 100 182Q28 176 28 150Z`,a:`
+      <defs><linearGradient id="stkDpO" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".45" stop-color="#d9a21a"/><stop offset=".7" stop-color="#ffe680"/><stop offset="1" stop-color="#8a5a06"/></linearGradient>
+      <linearGradient id="stkDpS" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#8f99a3"/><stop offset=".7" stop-color="#eef2f5"/><stop offset="1" stop-color="#5d6670"/></linearGradient>
+      <linearGradient id="stkDpV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2a33"/><stop offset=".5" stop-color="#07070a"/><stop offset="1" stop-color="#1c1c26"/></linearGradient></defs>
+      <rect width="100" height="200" fill="url(#stkDpO)"/><rect x="100" width="100" height="200" fill="url(#stkDpS)"/>
+      <path d="M40 76Q100 62 160 76L156 124Q100 138 44 124Z" fill="url(#stkDpV)" stroke="#000" stroke-width="3"/>
+      <path d="M52 84Q100 74 148 84" stroke="#fff" stroke-width="2" opacity=".35" fill="none"/><path d="M60 118L76 80M128 118L142 82" stroke="#fff" stroke-width="5" opacity=".12"/>
+      <path d="M100 26V182" stroke="#000" stroke-width="2.5" opacity=".6"/>
+      <path d="M44 40Q60 30 78 30" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>
+      ${T(100,162,20,'DAFT PUNK',{f:'Bungee,Impact,sans-serif',fill:'#111',ls:2})}`},
+    'a-brunomars':{n:'Bruno Mars',sh:rr(26,12,148,176,20),a:`
+      <defs><linearGradient id="stkBmG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#e0a21a"/><stop offset="1" stop-color="#8a5a06"/></linearGradient></defs>
+      <rect width="200" height="200" fill="#0d5a2c"/><rect x="74" width="52" height="200" fill="#b3122a"/>
+      <rect x="72" width="3" height="200" fill="url(#stkBmG)"/><rect x="125" width="3" height="200" fill="url(#stkBmG)"/>
+      <path d="M100 28L132 38V66Q132 88 100 100Q68 88 68 66V38Z" fill="#0b0b0b" stroke="url(#stkBmG)" stroke-width="4"/>
+      ${T(100,74,22,'XXIV',{f:'Cinzel,serif',w:700,fill:'url(#stkBmG)',ls:1})}
+      ${[0,1,2,3,4].map(i=>`<ellipse cx="${60-i*1}" cy="${46+i*11}" rx="7" ry="3.4" transform="rotate(${-50+i*8} ${60-i} ${46+i*11})" fill="url(#stkBmG)"/><ellipse cx="${140+i*1}" cy="${46+i*11}" rx="7" ry="3.4" transform="rotate(${50-i*8} ${140+i} ${46+i*11})" fill="url(#stkBmG)"/>`).join('')}
+      <path d="M100 16L104 24L100 30L96 24Z" fill="url(#stkBmG)"/>
+      ${T(100,136,22,'Bruno Mars',{f:"'Playfair Display',Georgia,serif",w:900,fill:'url(#stkBmG)',st:'#0b0b0b',sw:5})}
+      ${T(100,164,16,'24K MAGIC',{f:'Cinzel,serif',w:700,fill:'#fff',ls:4,st:'#0b0b0b',sw:3})}`},
+    'a-niska':{n:'Niska',sh:rr(16,26,168,148,16),a:`
+      <defs><linearGradient id="stkNsB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a5a1a"/><stop offset=".5" stop-color="#e8c36a"/><stop offset="1" stop-color="#7a5a1a"/></linearGradient></defs>
+      <rect width="200" height="200" fill="#d2121c"/>
+      <g transform="rotate(-24 100 100)"><rect x="-20" y="118" width="240" height="26" fill="#4b5a2a" stroke="${INK}" stroke-width="3"/>
+      ${[...Array(16)].map((_,i)=>`<rect x="${-14+i*15}" y="104" width="9" height="20" rx="4" fill="url(#stkNsB)" stroke="${INK}" stroke-width="1.5"/>`).join('')}</g>
+      ${T(100,96,62,'NISKA',{fill:'#0b0b0b',ls:1})}
+      <path d="M30 60H170M30 76H170" stroke="#d2121c" stroke-width="2.5"/>
+      ${M(100,40,10,'COMMANDO','#0b0b0b',{ls:5})}
+      ${T(140,164,20,'Charo',{f:"'Permanent Marker',cursive",fill:'#fff',st:INK,sw:4,tr:'rotate(-8 140 158)'})}`},
     'a-josman':{n:'Josman',sh:`M34 22L184 14L172 178L16 186Z`,a:`
-      <defs><linearGradient id="stkJoG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4a5a"/><stop offset="1" stop-color="#7a0b1c"/></linearGradient></defs>
-      <rect width="200" height="200" fill="#140709"/>
-      <path d="M20 170Q50 130 40 100T70 50M150 180Q170 140 150 110T170 40" stroke="#fff" stroke-opacity=".12" stroke-width="10" fill="none" stroke-linecap="round"/>
-      ${T(100,126,118,'$',{f:"'Archivo Black',sans-serif",fill:'url(#stkJoG)',st:'#000',sw:6})}
-      ${T(100,156,34,'JOSMAN',{f:"'Archivo Black',sans-serif",fill:'#fff',st:'#000',sw:6,ls:1})}
-      ${M(100,176,12,'J.O.$','#ff8a95',{ls:4})}`},
+      <defs><linearGradient id="stkJoF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb03a"/><stop offset=".55" stop-color="#f05a14"/><stop offset="1" stop-color="#8c0f0a"/></linearGradient>
+      <linearGradient id="stkJoG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a06"/><stop offset=".5" stop-color="#ffe680"/><stop offset="1" stop-color="#8a5a06"/></linearGradient></defs>
+      <rect width="200" height="200" fill="#0c0a0a"/><path d="M118 0H200V200H104Q126 150 112 96Q100 50 118 0Z" fill="url(#stkJoF)"/>
+      ${dots(50,9,'#ffffff',1)}
+      <path d="M100 14V34" stroke="url(#stkJoG)" stroke-width="2.5"/>
+      <path d="M62 52Q100 74 138 52M70 46Q100 62 130 46" stroke="url(#stkJoG)" stroke-width="3" fill="none"/>
+      ${[62,78,100,122,138].map(x=>`<rect x="${x-2}" y="${x===100?30:40}" width="4" height="10" fill="#fff6d6"/><path d="M${x} ${x===100?24:34}q3 3 0 6q-3 -3 0 -6Z" fill="#ffd24a"/>`).join('')}
+      <path d="M92 66H108L104 82H96Z" fill="url(#stkJoG)"/>${[84,92,100,108,116].map(x=>`<path d="M${x} 62l-2 10l2 4l2 -4Z" fill="#fff" opacity=".7"/>`).join('')}
+      ${T(100,134,48,'Josman',{f:"UnifrakturMaguntia,'Playfair Display',serif",fill:'#fff',st:'#000',sw:6})}
+      ${M(100,160,12,'J.O.$','#ffd0a0',{ls:5})}`},
     'a-laylow':{n:'Laylow',sh:rr(14,22,172,156,10),a:`
-      <rect width="200" height="200" fill="#030806"/>
-      ${[...Array(12)].map((_,i)=>`<text x="${22+i*14}" y="${60+(i*29%40)}" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#22ff88" opacity="${.2+(i*13%7)/12}" writing-mode="tb">${['10110','01101','11010','00111','10011','01110'][i%6]}</text>`).join('')}
-      <rect x="14" y="22" width="172" height="22" fill="#c9c9c9"/><rect x="14" y="42" width="172" height="2" fill="#8a8a8a"/>
-      ${M(22,37,10,'TRINITY.EXE','#111',{a:'start',ls:1})}
-      ${[150,162,174].map(x=>`<rect x="${x-5}" y="28" width="10" height="10" fill="#e9e9e9" stroke="#555" stroke-width="1.5"/>`).join('')}
-      <g transform="rotate(-30 100 84)"><rect x="76" y="72" width="48" height="24" rx="12" fill="#e8123c" stroke="#fff" stroke-width="3"/><rect x="100" y="72" width="24" height="24" fill="#ff6a7f"/><rect x="76" y="72" width="48" height="24" rx="12" fill="none" stroke="#fff" stroke-width="3"/></g>
-      ${T(103,138,40,'LAYLOW',{f:'Bungee,Impact,sans-serif',fill:'#ff2fb0',ls:1})}
-      ${T(97,134,40,'LAYLOW',{f:'Bungee,Impact,sans-serif',fill:'#2fe8ff',ls:1})}
-      ${T(100,136,40,'LAYLOW',{f:'Bungee,Impact,sans-serif',fill:'#22ff88',ls:1})}
-      ${M(100,162,10,'> ENTER THE SYSTEM_','#22ff88',{ls:.5})}`},
-    'a-justinbieber':{n:'Justin Bieber',sh:`M100 44C62 24 16 48 18 98C20 150 62 184 100 184C138 184 180 150 182 98C184 48 138 24 100 44ZM100 42C108 18 136 8 162 14C152 36 126 46 100 42Z`,a:`
-      <defs><radialGradient id="stkJbG" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ffd2a8"/><stop offset=".6" stop-color="#ff9a72"/><stop offset="1" stop-color="#e2506a"/></radialGradient></defs>
-      <rect width="200" height="200" fill="url(#stkJbG)"/>
-      <path d="M100 0C108 18 136 8 162 14C152 36 126 46 100 42Z" fill="#4caf50"/><path d="M104 40Q130 28 156 18" stroke="#2e7d32" stroke-width="3" fill="none"/>
-      <path d="M100 48Q86 110 100 182" stroke="#d2455e" stroke-width="5" fill="none" opacity=".55"/>
-      <ellipse cx="62" cy="80" rx="18" ry="12" fill="#fff" opacity=".35" transform="rotate(-30 62 80)"/>
-      ${T(100,122,36,'BIEBER',{f:"'Archivo Black',sans-serif",fill:'#fff',st:'#9e1f3d',sw:8,ls:1})}
-      ${M(100,146,12,'BABY BABY','#7d1530',{ls:3})}
-      ${spark(150,150,6,'#fff')}${spark(46,140,4,'#fff')}`},
-    'a-plk':{n:'PLK',sh:rr(18,18,164,164,30),a:`
-      <rect width="200" height="200" fill="#f5f3ee"/><rect y="100" width="200" height="100" fill="#dc143c"/>
-      <path d="M18 100H182" stroke="${INK}" stroke-width="3"/>
-      ${T(100,122,82,'PLK',{f:"'Archivo Black',sans-serif",fill:INK,st:'#f5f3ee',sw:10,ls:2})}
-      ${T(100,160,30,'POLAK',{f:"'Barlow Condensed',sans-serif",w:700,fill:'#fff',ls:6})}
-      ${M(100,46,11,'ÇA MÈNE OÙ ?',INK,{ls:2})}`},
+      <defs><radialGradient id="stkLaG" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#3cff7a"/><stop offset=".35" stop-color="#0f7a32"/><stop offset="1" stop-color="#020a05"/></radialGradient>
+      <linearGradient id="stkLaC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaffef"/><stop offset=".4" stop-color="#5dff8f"/><stop offset="1" stop-color="#0c8a3a"/></linearGradient></defs>
+      <rect width="200" height="200" fill="url(#stkLaG)"/>
+      <path d="M30 96Q60 52 100 58Q146 52 172 98Q146 150 100 148Q56 150 30 96Z" fill="#06180c" stroke="#1d5e33" stroke-width="5"/>
+      <path d="M44 98Q72 72 100 76Q130 72 158 98Q130 130 100 128Q70 130 44 98Z" fill="#020604"/>
+      ${[[70,118,8,30],[84,120,10,44],[100,122,12,54],[116,120,10,40],[130,118,8,28],[92,120,6,26],[108,121,7,32]].map(([x,y,w,h])=>`<path d="M${x-w} ${y}L${x} ${y-h}L${x+w} ${y}Z" fill="url(#stkLaC)" stroke="#d8ffe2" stroke-width="1"/>`).join('')}
+      <ellipse cx="100" cy="112" rx="44" ry="10" fill="#3cff7a" opacity=".25"/>
+      <rect x="14" y="22" width="172" height="20" fill="#c9c9c9"/>${M(22,36,9,'TRINITY.EXE','#111',{a:'start',ls:1})}
+      ${[150,162,174].map(x=>`<rect x="${x-5}" y="27" width="10" height="10" fill="#e9e9e9" stroke="#555" stroke-width="1.5"/>`).join('')}
+      ${T(102,172,30,'LAYLOW',{f:"'IBM Plex Mono',monospace",w:600,fill:'#ff2fb0',ls:4})}${T(98,170,30,'LAYLOW',{f:"'IBM Plex Mono',monospace",w:600,fill:'#2fe8ff',ls:4})}${T(100,171,30,'LAYLOW',{f:"'IBM Plex Mono',monospace",w:600,fill:'#eaffef',ls:4})}`},
+    'a-justinbieber':{n:'Justin Bieber',sh:rr(20,20,160,160,40),a:`
+      <rect width="200" height="200" fill="#f7b6c6"/>
+      <rect x="32" y="32" width="136" height="136" rx="30" fill="none" stroke="#fff" stroke-width="1.5" opacity=".8"/>
+      <path d="M100 66C78 54 50 68 52 98C54 128 78 148 100 148C122 148 146 128 148 98C150 68 122 54 100 66Z" fill="#ffad86" stroke="#fff" stroke-width="3"/><path d="M100 68Q90 104 100 146" stroke="#e8798a" stroke-width="3" fill="none"/>
+      <path d="M100 66C106 48 124 42 138 46C132 60 116 68 100 66Z" fill="#8fd18a" stroke="#fff" stroke-width="2.5"/>
+      ${T(100,120,34,'SWAG',{f:"'Playfair Display',Georgia,serif",w:900,fill:'none',st:'#fff',sw:2,ls:6})}
+      ${T(100,60,0.1,'',{})}
+      ${T(100,161,11,'JUSTIN BIEBER',{f:"'Playfair Display',Georgia,serif",w:900,fill:'#fff',ls:3})}
+      ${['♥','✚','◆','✿'].map((c,i)=>`<text x="${[38,162,38,162][i]}" y="${[46,46,160,160][i]}" text-anchor="middle" font-size="12" fill="#b0306a">${c}</text>`).join('')}`},
+    'a-plk':{n:'PLK',sh:rr(18,18,164,164,26),a:`
+      <defs><radialGradient id="stkPlG" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#0e5a74"/><stop offset="1" stop-color="#020814"/></radialGradient></defs>
+      <rect width="200" height="200" fill="url(#stkPlG)"/>
+      <path d="M100 40C66 40 50 64 52 92C53 108 60 118 66 124V138Q66 146 76 146H124Q134 146 134 138V124C140 118 147 108 148 92C150 64 134 40 100 40Z" fill="#9ff7ff" fill-opacity=".22" stroke="#9ff7ff" stroke-width="3"/>
+      <path d="M70 92Q72 78 88 80Q94 94 86 104Q72 106 70 92ZM130 92Q128 78 112 80Q106 94 114 104Q128 106 130 92Z" fill="#021018" stroke="#9ff7ff" stroke-width="2"/>
+      <path d="M100 106L94 120H106Z" fill="#021018" stroke="#9ff7ff" stroke-width="2"/>
+      <path d="M76 132H124M80 132V146M88 132V146M96 132V146M104 132V146M112 132V146M120 132V146" stroke="#9ff7ff" stroke-width="1.8"/>
+      <path d="M60 70Q70 50 96 46" stroke="#fff" stroke-width="3" opacity=".5" fill="none" stroke-linecap="round"/>
+      ${[[40,160],[160,150],[148,172]].map(([x,y])=>`<path d="M${x} ${y}q8 -10 14 -2q-4 10 -14 2Z" fill="#e0202f"/>`).join('')}
+      ${T(100,176,30,'PLK',{f:"'Archivo Black',sans-serif",fill:'#fff',ls:6})}
+      ${M(100,34,9,'MENTAL','#9ff7ff',{ls:6})}`},
     /* playlists et styles */
     'c-rapfr':{n:'Rap FR',sh:`M100 16C150 16 186 46 186 88C186 130 150 158 100 158C92 158 84 157 76 155L36 182L46 146C26 132 14 112 14 88C14 46 50 16 100 16Z`,a:`
       <rect width="200" height="200" fill="#f5f3ee"/><rect width="66" height="200" fill="#1f3fbf"/><rect x="134" width="66" height="200" fill="#e0202f"/>
@@ -1339,6 +1362,8 @@ window.STK=(()=>{
     if(document.getElementById(ROOT_ID))return;
     const d=document.createElement('div');d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';d.setAttribute('aria-hidden','true');
     d.innerHTML=`<svg id="${ROOT_ID}" width="0" height="0"><defs>
+      <clipPath id="stkBadgeC"><circle cx="70" cy="62" r="42"/></clipPath>
+      <filter id="stkGr" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix type="saturate" values="0"/></filter>
       <filter id="stkBW" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="1.15" intercept="-.04"/><feFuncG type="linear" slope="1.15" intercept="-.04"/><feFuncB type="linear" slope="1.15" intercept="-.04"/></feComponentTransfer></filter>
       <linearGradient id="stkR1" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="200" y2="200"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9e2d6"/></linearGradient>
       <linearGradient id="stkR2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="200" y2="200"><stop offset="0" stop-color="#f3b07a"/><stop offset=".35" stop-color="#b8682f"/><stop offset=".55" stop-color="#f0a86e"/><stop offset="1" stop-color="#7a3d17"/></linearGradient>
@@ -1362,21 +1387,24 @@ window.STK=(()=>{
     return `<svg class="stk r-${R.k} ${cls||''}" viewBox="-14 -14 228 228" role="img" aria-label="${lab}">
       <use href="#stkS-${id}" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="26" stroke-linejoin="round"/>
       <use href="#stkS-${id}" fill="url(#stkR${r})" stroke="url(#stkR${r})" stroke-width="22" stroke-linejoin="round"/>
-      <g clip-path="url(#stkC-${id})"${r===1?' filter="url(#stkBW)"':''}><use href="#stkA-${id}"/>${r>=3&&r<6?`<rect width="200" height="200" fill="url(#stkSheen)"/>`:''}${r===6?`<rect width="200" height="200" fill="url(#stkHolo)" style="mix-blend-mode:screen"/>`:''}</g>
+      <g clip-path="url(#stkC-${id})"${r===1?' filter="url(#stkBW)"':''}><use href="#stkA-${id}"/><rect width="200" height="200" filter="url(#stkGr)" opacity=".2" style="mix-blend-mode:overlay"/>${r>=3&&r<6?`<rect width="200" height="200" fill="url(#stkSheen)"/>`:''}${r===6?`<rect width="200" height="200" fill="url(#stkHolo)" style="mix-blend-mode:screen"/>`:''}</g>
       <use href="#stkS-${id}" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="2"/>
       ${r===6?`<g class="stkspk">${spark(18,30,9,'#fff')}${spark(186,150,7,'#fff')}${spark(170,14,5,'#fff')}</g>`:''}
     </svg>`;
   }
-  /* un badge : médaille ronde de la matière du rang, avec l'initiale/le nom de la mission */
+  /* un badge : médaille dentelée de la matière du rang, avec le dessin de la mission au centre et un ruban qui porte le titre */
   function badge(id,r,cls){
-    ensure();const s=D[id];if(!s||!r)return '';const R=RANKS[r];
-    const short=s.n.length>11?s.n.split(' ').map(w=>w[0]).join('').slice(0,3).toUpperCase():s.n.toUpperCase();
-    return `<svg class="stkb r-${R.k} ${cls||''}" viewBox="0 0 120 120" role="img" aria-label="Badge ${s.n} ${R.t}">
-      <path d="M38 78L26 116L44 106L54 120L60 86ZM82 78L94 116L76 106L66 120L60 86Z" fill="${r===1?'#8a8a8a':'#c0121f'}" stroke="rgba(0,0,0,.4)" stroke-width="2"/>
-      <circle cx="60" cy="52" r="46" fill="url(#stkR${r})" stroke="rgba(0,0,0,.45)" stroke-width="3"/>
-      <circle cx="60" cy="52" r="36" fill="#141018" stroke="url(#stkR${r})" stroke-width="2"/>
-      <text x="60" y="${short.length>6?57:61}" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-weight="700" font-size="${short.length>8?11:short.length>5?14:22}" letter-spacing="1" fill="url(#stkR${r})">${short.replace(/&/g,'&amp;')}</text>
-      <text x="60" y="78" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-weight="600" font-size="7" letter-spacing="1" fill="${R.c}">${R.t.toUpperCase()}</text>
+    ensure();const s=D[id];if(!s||!r)return '';const R=RANKS[r],tail=r===1?'#77727a':r===6?'#7a2fd6':'#b3122a';
+    let rim='';for(let i=0;i<24;i++){const a=i*Math.PI/12,rr=i%2?50:55;rim+=(i?'L':'M')+(70+rr*Math.cos(a)).toFixed(1)+' '+(62+rr*Math.sin(a)).toFixed(1)}
+    return `<svg class="stkb r-${R.k} ${cls||''}" viewBox="0 0 140 160" role="img" aria-label="Badge ${s.n}, ${R.t}">
+      <path d="M44 96L30 156L50 144L60 160L70 104ZM96 96L110 156L90 144L80 160L70 104Z" fill="${tail}" stroke="rgba(0,0,0,.45)" stroke-width="2"/>
+      <path d="${rim}Z" fill="url(#stkR${r})" stroke="rgba(0,0,0,.5)" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="70" cy="62" r="44" fill="#141018" stroke="rgba(0,0,0,.5)" stroke-width="3"/>
+      <g clip-path="url(#stkBadgeC)"${r===1?' filter="url(#stkBW)"':''}><use href="#stkA-${id}" transform="translate(70 62) scale(.5) translate(-100 -100)"/></g>
+      <circle cx="70" cy="62" r="42" fill="none" stroke="url(#stkR${r})" stroke-width="2"/>
+      <path d="M4 98H136L128 110L136 122H4L12 110Z" fill="#141018" stroke="url(#stkR${r})" stroke-width="2.5" stroke-linejoin="round"/>
+      <text x="70" y="115" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-weight="700" font-size="${R.t.length>12?13:15}" letter-spacing="1" fill="${R.c}">${R.t.toUpperCase()}</text>
+      ${[...Array(r)].map((_,i)=>`<path d="${'M0 -4L1.2 -1.2L4 0L1.2 1.2L0 4L-1.2 1.2L-4 0L-1.2 -1.2Z'}" transform="translate(${70+(i-(r-1)/2)*10} 132)" fill="${R.c}"/>`).join('')}
     </svg>`;
   }
   return {RANKS,D,svg,badge,has:id=>!!D[id],name:id=>D[id]?D[id].n:''};
@@ -1529,7 +1557,7 @@ const ACC=window.ACC=(()=>{
     if(a.mi&&typeof a.mi==='object'){b.mi.n=+a.mi.n|0;if(a.mi.by&&typeof a.mi.by==='object')for(const k in a.mi.by)b.mi.by[String(k).slice(0,20)]=+a.mi.by[k]|0;if(Array.isArray(a.mi.log))b.mi.log=a.mi.log.filter(x=>x&&typeof x==='object').slice(-60)}
     if(a.go&&typeof a.go==='object')for(const k in a.go){const g=a.go[k];if(g&&typeof g==='object')b.go[String(k).slice(0,30)]={b:+g.b||0,ok:+g.ok||0,r:Math.max(0,Math.min(6,+g.r|0))||(+g.ok?1:0)}}
     if(Array.isArray(a.st))b.st=a.st.slice(0,500);
-    if(a.dp&&typeof a.dp==='object'){const v=x=>typeof x==='string'&&x.length<30?x:null;b.dp={s:[0,1,2].map(i=>v(Array.isArray(a.dp.s)?a.dp.s[i]:null)),b:v(a.dp.b)||'',t:+a.dp.t||0}}
+    if(a.dp&&typeof a.dp==='object'){const v=x=>typeof x==='string'&&x.length<30?x:null;b.dp={s:[0,1,2].map(i=>v(Array.isArray(a.dp.s)?a.dp.s[i]:null)),b:v(a.dp.b)||'',h:v(a.dp.h)||'',t:+a.dp.t||0}}
     if(a.fr&&typeof a.fr==='object')for(const k of Object.keys(a.fr).slice(0,200)){const f=a.fr[k];if(f&&typeof f==='object'&&typeof f.p==='string'&&key(k))b.fr[key(k)]={p:f.p.slice(0,16),t:+f.t||0,on:f.on?1:0,st:f.st==='ok'?'ok':'out'}}
     return b};
   /* deux copies du même compte (deux appareils) : on garde tout ce qui a été gagné des deux côtés */
@@ -3127,6 +3155,9 @@ function renderAcc(err){
       ${stkGrid(a,true)}${stkPanel(a,true)}
       <h3>🎖️ Mes badges</h3>
       ${bdgGrid(a,true)}
+      <h3>🎨 Couleur du halo</h3>
+      <p class="hint">La couleur du cercle lumineux autour du disque de l'accueil. Ta collection de stickers en débloque de nouvelles.</p>
+      ${haloGrid(a)}
       ${hist.length?`<h3>Dernières parties</h3><ul class="mis">${hist.map(h=>`<li><i>${h.m==='solo'?'⏱️':h.m==='duel'?'🥊':h.m==='party'?'🪩':'🎤'}</i><span><b>${esc(GN[h.m]||h.m)}${h.pl?' · '+esc(h.pl):''}</b><small>${new Date(h.at).toLocaleDateString('fr-FR')}${h.r?` · ${h.g|0}/${h.r}`:''}${h.of>1?` · ${h.rk}e sur ${h.of}`:''}${h.mi?` · ${h.mi} défi${h.mi>1?'s':''}`:''}</small></span><em>${h.m==='solo'?fmt(h.s|0):''}</em></li>`).join('')}</ul>`:''}
       <button class="btn alt" id="accOut">Me déconnecter de cet appareil</button>
     </div>`;
@@ -3149,7 +3180,22 @@ function bdgGrid(a,own){const l=GOALS.filter(g=>rOf(a,g.id));if(!l.length)return
   return `${own?'<p class="hint">Touche un badge pour l\'afficher sous ton pseudo : tes amis le voient sur ton compte.</p>':''}<div class="bdgrid">${l.map(g=>{const r=rOf(a,g.id),on=a.dp.b===g.id;return `<${own?'button type="button"':'div'} class="bdc${on?' stkon':''}"${own?` data-bdg="${g.id}"`:''}>${STK.badge(g.id,r)}<b>${esc(g.n)}</b><small>${STK.RANKS[r].t}${on?' · affiché':''}</small></${own?'button':'div'}>`}).join('')}</div>`}
 function bdgTag(a){const id=a.dp&&a.dp.b,r=rOf(a,id);if(!id||!r||!STK.has(id))return '';return `<p class="bdgtag">${STK.badge(id,r)}<span><b>${STK.RANKS[r].t}</b> ${esc(STK.name(id))}</span></p>`}
 /* les 3 emplacements sur l'accueil et l'écran Multijoueur : en haut à droite, au milieu à gauche, en bas à droite (jamais sur une info) */
-function stkPaint(){const a=ACC.me(),s=a?a.dp.s:[];
+/* idée 4 de Max : des couleurs pour le halo du disque de l'accueil, débloquées par la collection de stickers */
+const HALOS=[
+  {k:'',n:'Rose orangé',t:'De base',c:['#ff3ad6','#ff3d12'],ok:()=>true},
+  {k:'bleu',n:'Bleu nuit',t:'3 stickers gagnés',c:['#3d7bff','#8a2cff'],ok:(n)=>n[1]>=3},
+  {k:'vert',n:'Vert Trinity',t:'5 stickers gagnés',c:['#3dff9a','#0f9a42'],ok:(n)=>n[1]>=5},
+  {k:'feu',n:'Rouge feu',t:'10 stickers gagnés',c:['#ff9a1a','#e0120e'],ok:(n)=>n[1]>=10},
+  {k:'or',n:'Or 24K',t:'3 stickers en Or ou mieux',c:['#fff0a0','#d9a21a'],ok:(n)=>n[4]>=3},
+  {k:'glace',n:'Platine glacé',t:'3 stickers en Platine ou mieux',c:['#ffffff','#7fd0ff'],ok:(n)=>n[5]>=3},
+  {k:'prisme',n:'Diamant arc-en-ciel',t:'1 sticker en Diamant',c:['#ff6ad5','#6ad5ff'],ok:(n)=>n[6]>=1}];
+const rkCount=a=>{const n=[0,0,0,0,0,0,0];if(a)for(const g of GOALS){const r=rOf(a,g.id);for(let k=1;k<=r;k++)n[k]++}return n};
+const haloBg=c=>`radial-gradient(circle,transparent 50%,${c[0]} 57%,${c[1]} 64%,color-mix(in srgb,${c[1]} 35%,transparent) 70%,transparent 76%)`;
+function haloPaint(){const a=ACC.me(),n=rkCount(a),H=HALOS.find(h=>h.k===(a&&a.dp.h||''))||HALOS[0],h=H.ok(n)?H:HALOS[0],el=$('.dhalo');if(!el)return;
+  el.style.background=h.k?haloBg(h.c):'';el.classList.toggle('prisme',h.k==='prisme')}
+function haloGrid(a){const n=rkCount(a),cur=a.dp.h||'';
+  return `<div class="halos">${HALOS.map(h=>{const ok=h.ok(n),on=ok&&cur===h.k;return `<button type="button" class="halo${on?' stkon':''}${ok?'':' lock'}" data-halo="${h.k}"${ok?'':' disabled'}><i style="background:${haloBg(h.c)}"></i><b>${esc(h.n)}</b><small>${on?'✓ affiché':ok?'Choisir':'🔒 '+esc(h.t)}</small></button>`}).join('')}</div>`}
+function stkPaint(){haloPaint();const a=ACC.me(),s=a?a.dp.s:[];
   for(const v of ['vMenu','vMulti']){const root=$('#'+v);if(!root)continue;
     [0,1,2].forEach(i=>{let el=root.querySelector('.stkz'+i);
       if(!el){el=document.createElement('div');el.className='stkz stkz'+i;el.setAttribute('aria-hidden','true');
@@ -3218,6 +3264,7 @@ $('#vAcc').addEventListener('click',async e=>{
   if(e.target.closest('#frAdd')&&!AV.fbusy){const v=$('#frIn').value;AV.fbusy=true;AV.ferr='';renderAcc();const er=await ACC.addFriend(v);AV.fbusy=false;AV.ferr=er;AV.fok=er?'':'Demande envoyée ✓ Ton ami doit l\'accepter.';renderAcc();if(er){const i=$('#frIn');if(i){i.value=v;i.focus()}}return}
   const sk=e.target.closest('[data-stk]');if(sk&&!AV.fv){AV.stk=AV.stk===sk.dataset.stk?null:sk.dataset.stk;renderAcc();const p=$('#stkPan');if(p)p.scrollIntoView({block:'nearest',behavior:'smooth'});return}
   const pu=e.target.closest('[data-put]');if(pu&&AV.stk){const i=+pu.dataset.put,id=AV.stk;ACC.display(d=>{d.s=d.s.map(x=>x===id?null:x);if(i>=0)d.s[i]=id});return}
+  const hl=e.target.closest('[data-halo]');if(hl&&!AV.fv&&!hl.disabled){const k=hl.dataset.halo;ACC.display(d=>{d.h=k});return}
   const bd=e.target.closest('[data-bdg]');if(bd&&!AV.fv){const id=bd.dataset.bdg;ACC.display(d=>{d.b=d.b===id?'':id});return}
   const gl=e.target.closest('[data-goal]');if(gl)return goalPlay(gl.dataset.goal);
   if(e.target.closest('#accGo')&&!AV.busy){
