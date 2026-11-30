@@ -1420,8 +1420,7 @@ function themeKey(){
 function setMode(m){S.mode=m;store.set('mode',m);$('#tabStyle').setAttribute('aria-selected',m==='style');$('#tabPick').setAttribute('aria-selected',m==='pick');$('#tabLink').setAttribute('aria-selected',m==='link');$('#pStyle').classList.toggle('hide',m!=='style');$('#pPick').classList.toggle('hide',m!=='pick');$('#pLink').classList.toggle('hide',m!=='link');if(m==='link')lkShow();summary();try{$('#wNext').classList.toggle('hide',W.sub!=='pl'||m==='style')}catch(e){}}
 $('#tabLink').addEventListener('click',()=>{setMode('link');if(!S.link)$('#lkIn').focus()});
 /* ---------- jouer avec sa propre playlist (lien Deezer, Spotify ou Apple Music) ----------
-   Deezer : on lit la playlist directement. Spotify et Apple Music ne laissent pas lire leurs playlists depuis un site :
-   on récupère leur nom et on propose les playlists Deezer qui portent le même nom. */
+   Deezer : on lit la playlist directement. Spotify et Apple Music : on lit la liste des titres, puis on retrouve chaque son sur Deezer. */
 const lkTrack=([an,title,id,md5,album])=>({ai:-1,an,pl:true,title,artist:an,id,album,b:base(title),cover:md5?`https://e-cdns-images.dzcdn.net/images/cover/${md5}/500x500-000000-80-0-0.jpg`:'',link:`https://www.deezer.com/track/${id}`,key:norm(title),url:'',exp:0});
 let LK=null; /* la playlist chargée, avec ses morceaux prêts à jouer */
 function lkReady(){if(!S.link)return LK=null;if(!LK||LK.id!==S.link.id)LK={...S.link,tracks:S.link.t.map(lkTrack)};return LK}
@@ -1451,21 +1450,79 @@ async function lkSearch(q,kind,why){
   if(!r.length)return lkMsg(`${why?why+' ':''}Je n'ai trouvé aucune playlist « ${esc(q)} » sur Deezer. Essaie un autre nom.`,'err');
   lkShow(`<p class="lkmsg">${why?esc(why)+' ':''}Choisis la bonne :</p><ul class="lkres">${r.map(x=>`<li><button data-lk="${kind}:${x.id}"><img src="${esc(x.picture_medium||x.cover_medium||'')}" alt=""><span><b>${esc(x.title)}</b><small>${kind==='album'?esc(x.artist?x.artist.name:''):plural(x.nb_tracks||0,'titre')+(x.user&&x.user.name?' · par '+esc(x.user.name):'')}</small></span></button></li>`).join('')}</ul>`);
 }
+/* Spotify et Apple Music bloquent la lecture directe depuis un autre site : on passe par le lecteur r.jina.ai (gratuit, sans compte),
+   on récupère la liste « artiste + titre », puis on retrouve chaque son sur Deezer pour avoir l'extrait. */
+async function lkProxy(u,html){const c=new AbortController(),tm=setTimeout(()=>c.abort(),35000);
+  try{const r=await fetch('https://r.jina.ai/'+u,{signal:c.signal,headers:html?{'X-Return-Format':'html'}:{}});if(!r.ok)throw new Error(r.status);return await r.text()}finally{clearTimeout(tm)}}
+const lkWait=ms=>new Promise(r=>setTimeout(r,ms));
+const lkClean=s=>String(s||'').replace(/\s*[([][^)\]]*[)\]]/g,'').replace(/\s+-\s+.*$/,'').trim()||String(s||'');
+async function lkFind(a,t){
+  const pick=d=>{const r=((d&&d.data)||[]).filter(x=>x&&x.id&&x.readable!==false&&x.artist);if(!r.length)return null;
+    const bt=base(lkClean(t)),na=norm(a),xb=x=>base(lkClean(x.title_short||x.title));return r.find(x=>xb(x)===bt&&(norm(x.artist.name).includes(na.slice(0,8))||na.includes(norm(x.artist.name).slice(0,8))))||r.find(x=>xb(x).startsWith(bt.slice(0,10)))||null};
+  const ct=lkClean(t);
+  for(const q of [`artist:"${a}" track:"${ct}"`,`${a} ${ct}`]){
+    for(let k=0;k<2;k++){try{const d=await jsonp(`https://api.deezer.com/search?output=jsonp&limit=8&q=${encodeURIComponent(q)}`);if(d&&d.error){await lkWait(1200);continue}const x=pick(d);if(x)return x;break}catch(e){await lkWait(500)}}
+  }
+  return null;
+}
+async function lkMatch(list,meta,src){
+  list=list.filter(([a,t])=>a&&t).slice(0,300);
+  if(!list.length)return false;
+  const found=new Array(list.length);let done=0,next=0;
+  lkMsg(`J'ai trouvé ${plural(list.length,'titre')} sur ${src}. Je les retrouve sur Deezer… 0/${list.length}`);
+  const work=async()=>{while(next<list.length){const i=next++;found[i]=await lkFind(list[i][0],list[i][1]);done++;lkMsg(`J'ai trouvé ${plural(list.length,'titre')} sur ${src}. Je les retrouve sur Deezer… ${done}/${list.length}`)}};
+  await Promise.all([0,1,2,3,4].map(work));
+  const seen=new Set(),t=[];for(const x of found){if(!x||seen.has(x.id))continue;seen.add(x.id);t.push([x.artist.name,x.title_short||x.title,x.id,x.md5_image||(x.album&&x.album.md5_image)||'',(x.album&&x.album.title)||''])}
+  if(t.length<5){lkMsg(`Je n'ai retrouvé que ${plural(t.length,'titre')} de cette playlist. Il en faut au moins 5.`,'err');return true}
+  S.link={id:meta.id,name:meta.name||'Ma playlist',pic:meta.pic||(t[0][3]?`https://e-cdns-images.dzcdn.net/images/cover/${t[0][3]}/250x250-000000-80-0-0.jpg`:''),t};
+  try{store.set('link',S.link)}catch(e){}
+  lkReady();lkShow(t.length<list.length?`<p class="lkmsg">${plural(list.length-t.length,'titre')} introuvable${list.length-t.length>1?'s':''} sur Deezer, on joue avec les autres.</p>`:'');summary();
+  return true;
+}
+async function lkSpotify(kind,id){
+  lkMsg(`Je lis ${kind==='album'?'l\'album':'la playlist'} Spotify… (ça peut prendre 10 secondes)`);
+  let e=null;try{const h=await lkProxy(`https://open.spotify.com/embed/${kind}/${id}`,1);const m=/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/.exec(h);e=JSON.parse(m[1]).props.pageProps.state.data.entity}catch(x){}
+  const tl=(e&&e.trackList)||[];
+  const list=tl.map(t=>[String(t.subtitle||'').replace(/ /g,' ').split(/\s*,\s*/)[0].trim(),t.title]);
+  const pic=e&&e.coverArt&&e.coverArt.sources&&e.coverArt.sources.length?e.coverArt.sources[0].url:'';
+  if(list.length&&await lkMatch(list,{id:'sp-'+kind+':'+id,name:e.name||e.title,pic},'Spotify'))return;
+  /* plan B : on cherche sur Deezer une playlist du même nom */
+  let t='';try{const r=await fetch('https://open.spotify.com/oembed?url='+encodeURIComponent(`https://open.spotify.com/${kind}/${id}`));t=(await r.json()).title||''}catch(x){}
+  if(!t)return lkMsg('Je n\'arrive pas à lire ce lien Spotify. Vérifie que la playlist est publique, ou tape son nom à la place.','err');
+  return lkSearch(t,kind,'Je n\'ai pas pu lire les titres de cette playlist Spotify. Voici les playlists Deezer qui portent le même nom.');
+}
+async function itLookup(ids,cc){const out=[];for(let i=0;i<ids.length;i+=150){try{const d=await jsonp(`https://itunes.apple.com/lookup?id=${ids.slice(i,i+150).join(',')}&country=${cc}&entity=song&limit=200`,12000);out.push(...((d&&d.results)||[]))}catch(e){}}return out}
+async function lkApple(cc,kind,slug,id){
+  lkMsg(`Je lis ${kind==='album'?'l\'album':'la playlist'} Apple Music… (ça peut prendre 10 secondes)`);
+  let name='',ids=[],pic='';
+  if(kind==='album')ids=[id];
+  else{try{const x=await lkProxy(`https://music.apple.com/${cc}/playlist/${slug||'p'}/${id}`);
+    ids=[...new Set([...x.matchAll(/music\.apple\.com\/[a-z]{2}\/song\/[^/\s)]+\/(\d+)/g)].map(m=>m[1]))];
+    const m=/^#\s+(.+)$/m.exec(x)||/^Title:\s*‎?(.+?)\s+[–-]\s+Playlist/m.exec(x);if(m)name=m[1].trim()}catch(e){}}
+  const res=ids.length?await itLookup(ids,cc):[];
+  const songs=res.filter(r=>r.wrapperType==='track'&&r.kind==='song');
+  const coll=res.find(r=>r.wrapperType==='collection');
+  if(kind==='album'&&coll){name=coll.collectionName;pic=(coll.artworkUrl100||'').replace('100x100','250x250')}
+  const list=songs.map(r=>[r.artistName,r.trackName]);
+  if(!pic&&songs[0])pic=(songs[0].artworkUrl100||'').replace('100x100','250x250');
+  if(list.length&&await lkMatch(list,{id:'am-'+kind+':'+id,name,pic},'Apple Music'))return;
+  let t=slug||'';try{t=decodeURIComponent(t)}catch(e){}t=t.replace(/-/g,' ').trim();
+  if(!t)return lkMsg('Je n\'arrive pas à lire ce lien Apple Music. Vérifie que la playlist est publique, ou tape son nom à la place.','err');
+  return lkSearch(t,kind,'Je n\'ai pas pu lire les titres de cette playlist Apple Music. Voici les playlists Deezer qui portent le même nom.');
+}
 async function lkGo(){
   const v=$('#lkIn').value.trim();if(!v)return lkMsg('Colle un lien ou tape le nom d\'une playlist.','err');
   let m=/deezer\.com\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(playlist|album)\/(\d+)/i.exec(v);
   if(m)return lkFetch(m[1].toLowerCase(),m[2]);
   if(/link\.deezer\.com|deezer\.page\.link|dzr\.page\.link/i.test(v))return lkMsg('Ce lien court ne peut pas être lu ici. Ouvre-le dans ton navigateur, puis copie l\'adresse complète (elle commence par www.deezer.com/…/playlist/). Ou tape simplement le nom de la playlist.','err');
-  const SP='Spotify ne laisse pas lire ses playlists depuis un autre site. Voici les playlists Deezer qui portent le même nom.';
-  const AP='Apple Music ne laisse pas lire ses playlists depuis un autre site. Voici les playlists Deezer qui portent le même nom.';
-  m=/open\.spotify\.com\/(?:intl-[a-z]+\/)?(playlist|album)\/[A-Za-z0-9]+/i.exec(v);
-  if(m){lkMsg('Je lis le nom de la playlist Spotify…');let t='';try{const r=await fetch('https://open.spotify.com/oembed?url='+encodeURIComponent(m[0].startsWith('http')?m[0]:'https://'+m[0]));t=(await r.json()).title||''}catch(e){}
-    if(!t)return lkMsg('Je n\'arrive pas à lire ce lien Spotify. Tape le nom de la playlist à la place.','err');
-    return lkSearch(t,m[1].toLowerCase()==='album'?'album':'playlist',SP)}
-  m=/music\.apple\.com\/[a-z]{2}\/(playlist|album)\/([^/?#]+)/i.exec(v);
-  if(m){let t=m[2];try{t=decodeURIComponent(t)}catch(e){}t=t.replace(/-/g,' ').trim();
-    if(!t||/^(pl\.|id)\w+$/.test(t))return lkMsg('Je n\'arrive pas à lire ce lien Apple Music. Tape le nom de la playlist à la place.','err');
-    return lkSearch(t,m[1].toLowerCase()==='album'?'album':'playlist',AP)}
+  m=/open\.spotify\.com\/(?:intl-[a-z]+\/)?(?:embed\/)?(playlist|album)\/([A-Za-z0-9]+)/i.exec(v);
+  if(m)return lkSpotify(m[1].toLowerCase(),m[2]);
+  if(/spotify\.link|spotify\.app\.link/i.test(v)){lkMsg('J\'ouvre le lien Spotify…');let x='';try{x=await lkProxy(v.startsWith('http')?v:'https://'+v)}catch(e){}
+    m=/open\.spotify\.com\/(?:intl-[a-z]+\/)?(playlist|album)\/([A-Za-z0-9]+)/i.exec(x);
+    if(m)return lkSpotify(m[1].toLowerCase(),m[2]);
+    return lkMsg('Je n\'arrive pas à ouvrir ce lien court. Ouvre-le, puis copie l\'adresse complète (elle commence par open.spotify.com/playlist/).','err')}
+  m=/music\.apple\.com\/([a-z]{2})\/(playlist|album)\/(?:([^/?#]+)\/)?((?:pl\.)?[\w.-]+)/i.exec(v);
+  if(m)return lkApple(m[1].toLowerCase(),m[2].toLowerCase(),m[3]||'',m[4]);
   if(/^https?:\/\/|www\./i.test(v))return lkMsg('Je ne reconnais pas ce lien. Il faut un lien de playlist ou d\'album Deezer, Spotify ou Apple Music.','err');
   return lkSearch(v,'playlist');
 }
