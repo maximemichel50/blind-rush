@@ -2552,29 +2552,42 @@ async function playClip(r){
     if(!r.yc)r.choices=makeChoices(r.ans,S.pool); /* année introuvable : cette manche, on devine le titre */
     renderPads(r);
   }
-  let url=await resolveUrl(r.ans),ok=url?await loadSrc(url):false;
-  if(!ok){url=await resolveUrl(r.ans,true);ok=url?await loadSrc(url):false}
-  if(!ok){
-    S.fails++;
-    if(S.fails>=3&&S.fails>=S.i+3){S.phase='dead';$('#status').innerHTML='Le son ne passe pas.<small>Vérifie ta connexion internet, puis recharge la page.</small>';netEach(()=>({t:'note',h:'Le son ne passe pas',m:'L\'écran de l\'hôte n\'arrive plus à jouer la musique. Attends qu\'il relance la partie.'}));return}
-    const used=new Set(S.rounds.map(x=>x.ans));const alt=shuffle(S.pool).find(t=>!used.has(t));
-    if(alt){delete r.wc;Object.assign(r,S.frise?{ans:alt,choices:makeChoices(alt,S.pool)}:roundOf(alt,S.pool));$('#cover').src=alt.cover||'';renderPads(r);return playClip(r)}
-  }
+  const ts=r.ans;let url=await resolveUrl(r.ans),ok=url?await loadSrc(url):false;
+  if(S.rounds[S.i]!==r||r.ans!==ts||S.phase!=='loading')return;
+  if(!ok){url=await resolveUrl(r.ans,true);ok=url?await loadSrc(url):false;if(S.rounds[S.i]!==r||r.ans!==ts||S.phase!=='loading')return}
+  if(!ok)return swapTrack(r);
   // la musique tourne pendant tout le chrono : on choisit un départ qui laisse assez de morceau
   const dur=isFinite(audio.duration)&&audio.duration>0?audio.duration:30;
   r.off=Math.max(0,Math.min(rand(...DIFF[S.diff].off),dur-(S.cres?10:r.limit)-.5));
   try{audio.currentTime=r.off}catch(e){r.off=0}
-  try{await audio.play();alog('lecture ok muted='+audio.muted+' vol='+audio.volume)}catch(e){alog('lecture refusée '+e.name+' '+e.message);
-    S.phase='blocked';$('#status').innerHTML='Ton navigateur attend un clic pour jouer le son.<small>Appuie sur « Lancer l\'extrait ».</small>';$('#playBtn').classList.remove('hide');return;
+  /* un son qui ne démarre pas en 6 s (réseau coincé) : on passe à un autre au lieu de bloquer la partie */
+  let slow=false;
+  try{await Promise.race([audio.play(),new Promise((_,ko)=>setTimeout(()=>{slow=true;ko(new Error('trop lent'))},6000))]);alog('lecture ok muted='+audio.muted+' vol='+audio.volume)}catch(e){
+    if(S.rounds[S.i]!==r||r.ans!==ts||S.phase!=='loading')return;
+    if(slow){alog('le son ne démarre pas, on change');audio.pause();return swapTrack(r)}
+    alog('lecture refusée '+e.name+' '+e.message);
+    S.phase='blocked';$('#status').innerHTML='Ton navigateur attend un clic pour jouer le son.<small>Appuie sur « Lancer l\'extrait ».</small>';$('#playBtn').textContent='▶ Lancer l\'extrait';$('#playBtn').classList.remove('hide');return;
   }
+  if(S.rounds[S.i]!==r||r.ans!==ts||S.phase!=='loading')return;
+  startGuess(r);
+}
+/* le son de la manche ne marche pas : on prend un autre son de la playlist, sans arrêter la partie */
+function swapTrack(r){
+    S.phase='loading';S.fails++;
+    if(S.fails>=3&&S.fails>=S.i+3){S.phase='dead';$('#status').innerHTML='Le son ne passe pas.<small>Vérifie ta connexion internet, puis appuie sur « Réessayer ».</small>';$('#playBtn').textContent='🔄 Réessayer';$('#playBtn').classList.remove('hide');netEach(()=>({t:'note',h:'Le son ne passe pas',m:'L\'écran de l\'hôte n\'arrive plus à jouer la musique. Attends qu\'il relance la partie.'}));return}
+    const used=new Set(S.rounds.map(x=>x.ans));const alt=shuffle(S.pool).find(t=>!used.has(t));
+    if(alt){delete r.wc;Object.assign(r,S.frise?{ans:alt,choices:makeChoices(alt,S.pool)}:roundOf(alt,S.pool));r.step=0;$('#cover').src=alt.cover||'';renderPads(r);S.pad=r.pads.map(p=>({p,choice:null,t:null}));$('#status').innerHTML='Ce son ne passe pas, on en prend un autre…';return playClip(r)}
+    return playClip(r);
+}
+function startGuess(r){
   $('#playBtn').classList.add('hide');
-  S.phase='guess';S.t0=performance.now();
+  S.phase='guess';S.t0=performance.now();r.mv=S.t0;r.at=audio.currentTime;
   if(S.cres){r.st0=S.t0;r.paused=false;r.seg=0;cresInfo(r,S.online?'Écoutez bien… 2 secondes !':'Écoute bien… 2 secondes !')}
   for(const b of document.querySelectorAll('.ans,.tybox input,.tybox button'))b.disabled=false;
   {const ti=document.querySelector('.tybox input');if(ti)try{ti.focus({preventScroll:true})}catch(e){}}
   $('#vinyl').classList.add('spin');
   if(S.online)sendQ(r);
-  $('#status').innerHTML=S.online?'À vos téléphones !<small>Répondez sur votre écran, le plus vite possible.</small>':S.game==='party'?'Tout le monde répond !<small>Chacun tape sa lettre sur sa ligne.</small>':r.pads.length>1?'Écoutez bien…<small>Chacun répond sur son côté.</small>':(r.wc?'Écoute bien…<small>De quel film ou quelle série vient ce son ?</small>':'Écoute bien…<small>Qui chante ? Quel titre ?</small>');
+  if(!S.cres)$('#status').innerHTML=S.online?'À vos téléphones !<small>Répondez sur votre écran, le plus vite possible.</small>':S.game==='party'?'Tout le monde répond !<small>Chacun tape sa lettre sur sa ligne.</small>':r.pads.length>1?'Écoutez bien…<small>Chacun répond sur son côté.</small>':(r.wc?'Écoute bien…<small>De quel film ou quelle série vient ce son ?</small>':'Écoute bien…<small>Qui chante ? Quel titre ?</small>');
   cancelAnimationFrame(S.raf);S.raf=requestAnimationFrame(tick);
 }
 $('#sndBtn').addEventListener('click',async()=>{
@@ -2589,7 +2602,7 @@ $('#sndBtn').addEventListener('click',async()=>{
     setTimeout(()=>{alog('test : 8 s plus tard t='+audio.currentTime.toFixed(1)+' paused='+audio.paused);if(!S.phase||S.phase==='idle')audio.pause()},8000)}
   catch(e){alog('test : refusé '+e.name+' '+e.message);msg.textContent='❌ Le téléphone a bloqué le son ('+e.name+').'}
 });
-$('#playBtn').addEventListener('click',()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}audio.play().catch(()=>{});playClip(S.rounds[S.i])});
+$('#playBtn').addEventListener('click',()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(S.phase==='dead')S.fails=0;audio.play().catch(()=>{});$('#playBtn').classList.add('hide');playClip(S.rounds[S.i])});
 /* ---------- Crescendo ---------- */
 function cresInfo(r,msg){
   $('#status').innerHTML=`${esc(msg)}<span class="cres">${CRES.map((c,j)=>`<i class="${j===r.step?'on':j<r.step?'past':''}">${c} s</i>`).join('')}</span>`;
@@ -2625,8 +2638,19 @@ function cresWrong(r,i){
   cresMore(r,'Non !');
 }
 function setRing(p){const fg=$('#ringFg');fg.setAttribute('stroke-dashoffset',String(Math.min(100,p*100)));fg.style.stroke=p>.75?'#c81e1e':''}
+/* un son qui se fige en pleine manche (réseau) : après 5 s sans avancer, on passe à un autre son */
+function stallCheck(r){
+  const now=performance.now(),want=!audio.ended&&(S.cres?!audio.paused:true);
+  if(!want||Math.abs(audio.currentTime-(r.at??-1))>.05){r.at=audio.currentTime;r.mv=now;return false}
+  if(now-(r.mv||now)<5000)return false;
+  if(S.pad.some(p=>p.choice!==null))return false; /* quelqu'un a déjà répondu : on laisse finir la manche */
+  alog('son figé à '+audio.currentTime.toFixed(1)+' s, on change');cancelAnimationFrame(S.raf);audio.pause();
+  for(const b of document.querySelectorAll('.ans,.tybox input,.tybox button'))b.disabled=true;
+  swapTrack(r);return true;
+}
 function tick(){
   if(S.phase!=='guess')return;
+  if(stallCheck(S.rounds[S.i]))return;
   if(S.cres)return S.online?cresTickNet():cresTick();
   const r=S.rounds[S.i],el=(performance.now()-S.t0)/1000;
   setRing(el/r.limit);$('#timer').textContent=Math.max(0,Math.ceil(r.limit-el));
@@ -2915,7 +2939,7 @@ function resync(e){
   if(m.t==='q'){const r=S.rounds[S.i],k=S.pl.findIndex(p=>p.net===e);if(S.phase!=='guess'||!r)return;nsend(e,{...m,lim:Math.max(.5,r.limit-(performance.now()-S.t0)/1000),done:S.pad[k]?S.pad[k].choice:null});return}
   nsend(e,m);
 }
-function sendQ(r){const ch=r.typed?[]:r.choices.map(c=>[c.title,c.artist]);const u=S.cres?'':r.ans.url||'',off=+(r.off||0).toFixed(2);netEach(()=>({t:'q',i:S.i,n:S.n,lim:r.limit,ch,ty:r.typed?r.ans.artist:'',card:r.card?CARDS[r.card].n:r.mi?MI[r.mi].e+' '+MI[r.mi].n:S.cres?'🎚️ Crescendo':'',wk:!!r.wc,u,off}))}
+function sendQ(r){const ch=r.typed?[]:r.choices.map(c=>[c.title,c.artist]);const u=r.ans.url||'',off=+(r.off||0).toFixed(2);netEach(()=>({t:'q',i:S.i,n:S.n,lim:r.limit,ch,ty:r.typed?r.ans.artist:'',card:r.card?CARDS[r.card].n:r.mi?MI[r.mi].e+' '+MI[r.mi].n:S.cres?'🎚️ Crescendo':'',wk:!!r.wc,u,off,cr:S.cres?1:0}))}
 function standing(){
   if(S.game==='duel')return [...S.pl.keys()].sort((a,b)=>S.pl[b].score-S.pl[a].score);
   return [...S.pl.keys()].sort((a,b)=>pbetter(S.pl[a],S.pl[b]));
@@ -3577,7 +3601,21 @@ function wait(m){
 const PA=document.getElementById('audio');
 C.snd=ls.get('csnd','1')!=='0';
 function sndBtn(){const b=$('#cSnd');if(b)b.textContent=C.snd?'🔇 Couper le son de ce téléphone':'🔊 Mettre le son sur ce téléphone'}
+/* Crescendo en ligne : le téléphone joue lui aussi 2 s, pause, 4 s, pause… (même frise que l'écran de l'hôte) */
+const PCR=[2,4,6,8,10],PCR_NW=3,pcrSeg=j=>{let t=0;for(let i=0;i<j;i++)t+=PCR[i]+PCR_NW;return t},PCR_T=pcrSeg(PCR.length);
+function cresPhone(){
+  const m=C.q;if(!m||!m.cr)return;
+  const e=PCR_T-m.lim+(performance.now()-C.t0)/1000;let j=0;while(j<PCR.length-1&&pcrSeg(j+1)<=e)j++;
+  const on=e<pcrSeg(j)+PCR[j]&&e<PCR_T;
+  if(C.snd&&m.u&&PA.readyState>=1){
+    if(on&&C.crSeg!==j){C.crSeg=j;try{PA.currentTime=(m.off||0)+Math.max(0,e-pcrSeg(j))}catch(x){}PA.play().catch(()=>{const s=$('#cSndHelp');if(s)s.classList.remove('hide')})}
+    if(!on&&!PA.paused)PA.pause();
+  }
+  const k=(on?'on':'off')+j;if(C.crTxt===k||C.pick!=null)return;C.crTxt=k;
+  const s=$('#cSt');if(s)s.innerHTML=on?`🎧 Écoute… ${PCR[j]} secondes<small>${PCR.map((c,i)=>i===j?`<b>${c} s</b>`:`${c} s`).join(' · ')}</small>`:`À toi ! Qui chante ? Quel titre ?<small>${j<PCR.length-1?`Pas trouvé ? Le son repart pour ${PCR[j+1]} s.`:'Dernière chance !'}</small>`;
+}
 function phonePlay(m,retry){
+  if(m.cr){C.crSeg=-1;if(!retry)C.crTxt='';PA.pause();if(C.snd&&m.u&&(!retry||PA.src!==m.u)){PA.src=m.u;PA.load()}return cresPhone()}
   if(!C.snd||!m.u)return;const recv=C.t0;
   const go=()=>{const at=(m.off||0)+(performance.now()-recv)/1000;if(at>=(m.off||0)+m.lim)return;try{PA.currentTime=at}catch(e){}
     PA.play().then(()=>{alog('téléphone : lecture ok');const s=$('#cSndHelp');if(s)s.classList.add('hide')},e=>{alog('téléphone : lecture refusée '+e.name);const s=$('#cSndHelp');if(s)s.classList.remove('hide')})};
@@ -3594,7 +3632,7 @@ function question(m){
   <p class="ctl-sub hide" id="cSndHelp"><small>Pas de son ? Touche l'écran une fois, ou le bouton ci-dessous.</small></p><button class="btn alt" id="cSnd"></button>`);
   sndBtn();phonePlay(m);
   if(C.pick!=null)answered(null);else if(m.ty){const ti=$('#cTy');if(ti)try{ti.focus({preventScroll:true})}catch(e){}}
-  C.tick=setInterval(()=>{const el=(performance.now()-C.t0)/1000,t=$('#cT');if(t)t.textContent=Math.max(0,Math.ceil(m.lim-el));if(el>=m.lim){clearInterval(C.tick);if(C.pick==null){document.querySelectorAll('.kq button,.cty input,.cty button').forEach(b=>b.disabled=true);const s=$('#cSt');if(s)s.innerHTML='Temps écoulé !<small>On attend le résultat…</small>'}}},200);
+  C.tick=setInterval(()=>{cresPhone();const el=(performance.now()-C.t0)/1000,t=$('#cT');if(t)t.textContent=Math.max(0,Math.ceil(m.lim-el));if(el>=m.lim){clearInterval(C.tick);if(m.cr)PA.pause();if(C.pick==null){document.querySelectorAll('.kq button,.cty input,.cty button').forEach(b=>b.disabled=true);const s=$('#cSt');if(s)s.innerHTML='Temps écoulé !<small>On attend le résultat…</small>'}}},200);
 }
 function tap(c){
   if(!C.q||C.pick!=null)return;const e=(performance.now()-C.t0)/1000;if(e>C.q.lim+.3)return;
@@ -3677,8 +3715,8 @@ $('#ctlBody').addEventListener('click',e=>{
   if(b.id==='cSpin'){try{C.conn.send({t:'spin'})}catch(x){}b.disabled=true;return}
   if(b.dataset.wto!=null){try{C.conn.send({t:'give',to:+b.dataset.wto})}catch(x){}b.closest('.chips').querySelectorAll('button').forEach(x=>x.disabled=true);return}
   if(b.id==='cJoker'){try{C.conn.send({t:'joker',i:C.lastR})}catch(x){}b.disabled=true;b.textContent='Joker demandé…';return}
-  if(b.id==='cTyGo'){if(C.snd&&PA.paused&&C.q&&C.q.u)phonePlay(C.q,true);return tapTxt()}
-  if(b.dataset.c!=null){if(C.snd&&PA.paused&&C.q&&C.q.u)phonePlay(C.q,true);tap(+b.dataset.c)}
+  if(b.id==='cTyGo'){if(C.snd&&PA.paused&&C.q&&C.q.u&&!C.q.cr)phonePlay(C.q,true);return tapTxt()}
+  if(b.dataset.c!=null){if(C.snd&&PA.paused&&C.q&&C.q.u&&!C.q.cr)phonePlay(C.q,true);tap(+b.dataset.c)}
 });
 $('#ctlBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cTy'){e.preventDefault();return tapTxt()}if(e.key==='Enter'&&(e.target.id==='cCode'||e.target.id==='cName')){e.preventDefault();if(e.target.id==='cCode'&&!$('#cName').value)$('#cName').focus();else go()}});
 $('#ctlBody').addEventListener('input',e=>{if(e.target.id==='cCode'){const v=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');if(v!==e.target.value)e.target.value=v}});
