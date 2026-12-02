@@ -874,7 +874,9 @@ body[data-deco=feat] h1{color:#ffd23f!important}
 .mback:hover{background:rgba(255,255,255,.2)}
 @media (prefers-reduced-motion:reduce){.bigchoice.cards .emo{animation:none}}
 /* amis */
-.frbox .lkrow{margin:0 0 10px}.frh{margin:14px 0 8px;font:600 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6)}.frq em{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.okm{color:#3dff9a}.frl li{cursor:pointer}.frl li>i{font:600 20px/1 var(--fd,inherit);font-style:normal}
+.frbox .lkrow{margin:0 0 10px}.frh{margin:14px 0 8px;font:600 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6)}.frq em{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.okm{color:#3dff9a}.frl li{cursor:pointer}
+.frme{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px 12px;border:1px dashed rgba(255,255,255,.3);border-radius:10px}.frme span{display:flex;flex-direction:column;gap:4px;font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.6)}.frme b{font:700 20px/1.1 var(--fd,inherit);letter-spacing:0;text-transform:none;color:#fff;word-break:break-all}
+.mis b u,.frtg b{text-decoration:none;opacity:.55;font-weight:500}.tag.me{padding-right:12px;outline:2px solid currentColor;outline-offset:-2px}.frl li>i{font:600 20px/1 var(--fd,inherit);font-style:normal}
 .lbfr{margin:18px 0 0}
 .invt{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:200;display:flex;align-items:center;gap:10px;width:min(560px,calc(100% - 24px));padding:12px 14px;background:#141414;border:1px solid var(--acc,#ff3d12);border-radius:3px;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:invin .3s ease-out}
 .invt span{flex:1;font-size:15px;line-height:1.3}.invt .btn{flex:none}
@@ -1553,6 +1555,8 @@ const ACC=window.ACC=(()=>{
   const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16)};
   const hash=async(p,pin)=>{const s='blindrush|'+key(p)+'|'+pin;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return 'f'+fnv(s)+fnv(s+'#')}};
   const topic=p=>NS+'acct/'+key(p);
+  /* code ami (comme le # de Discord) : 4 chiffres fixes, tirés du compte. Pour ajouter quelqu'un il faut « Pseudo#1234 » */
+  const tagOf=a=>a?String(parseInt(fnv('tag|'+(a.id||a.h)),16)%10000).padStart(4,'0'):'';
   const blank=(p,h,id)=>({v:1,id,p,h,c:Date.now(),at:Date.now(),g:{n:0,solo:0,duel:0,party:0,feat:0},best:{},hist:[],mi:{n:0,by:{},log:[]},go:{},st:[],fr:{},dp:{s:[null,null,null],b:'',t:0}});
   const fix=a=>{if(!a||typeof a!=='object'||typeof a.p!=='string'||typeof a.h!=='string')return null;const b=blank(a.p.slice(0,16),a.h,String(a.id||'').slice(0,16));
     Object.assign(b,{c:+a.c||b.c,at:+a.at||0});if(a.g&&typeof a.g==='object')for(const k in b.g)b.g[k]=+a.g[k]|0;
@@ -1562,7 +1566,7 @@ const ACC=window.ACC=(()=>{
     if(a.go&&typeof a.go==='object')for(const k in a.go){const g=a.go[k];if(g&&typeof g==='object')b.go[String(k).slice(0,30)]={b:+g.b||0,ok:+g.ok||0,r:Math.max(0,Math.min(6,+g.r|0))||(+g.ok?1:0),c:+g.c|0,s5:+g.s5|0,s6:+g.s6|0,u:+g.u||0}}
     if(Array.isArray(a.st))b.st=a.st.slice(0,500);
     if(a.dp&&typeof a.dp==='object'){const v=x=>typeof x==='string'&&x.length<30?x:null;b.dp={s:[0,1,2].map(i=>v(Array.isArray(a.dp.s)?a.dp.s[i]:null)),b:v(a.dp.b)||'',h:v(a.dp.h)||'',t:+a.dp.t||0}}
-    if(a.fr&&typeof a.fr==='object')for(const k of Object.keys(a.fr).slice(0,200)){const f=a.fr[k];if(f&&typeof f==='object'&&typeof f.p==='string'&&key(k))b.fr[key(k)]={p:f.p.slice(0,16),t:+f.t||0,on:f.on?1:0,st:f.st==='ok'?'ok':'out'}}
+    if(a.fr&&typeof a.fr==='object')for(const k of Object.keys(a.fr).slice(0,200)){const f=a.fr[k];if(f&&typeof f==='object'&&typeof f.p==='string'&&key(k))b.fr[key(k)]={p:f.p.slice(0,16),t:+f.t||0,on:f.on?1:0,st:f.st==='ok'?'ok':'out',tg:/^\d{4}$/.test(f.tg)?f.tg:''}}
     return b};
   /* deux copies du même compte (deux appareils) : on garde tout ce qui a été gagné des deux côtés */
   const merge=(a,b)=>{if(!a)return b;if(!b)return a;const n=fix(a.at>=b.at?a:b);
@@ -1623,18 +1627,21 @@ const ACC=window.ACC=(()=>{
   const pubRet=(t,obj)=>{const s=obj?JSON.stringify(obj):'';const R=inbox&&!inbox.destroyed&&inbox.connected()?inbox:null;
     if(R){for(const c of R.clients)if(c.connected)c.publish(t,s,{qos:1,retain:true});return}
     brLoad('mqtt').then(()=>{const T=relay();for(const c of T.clients)c.on('connect',()=>c.publish(t,s,{qos:1,retain:true}));setTimeout(()=>T.destroy(),6000)}).catch(()=>{})};
-  const sendF=(to,op)=>{if(me)pubRet(NS+'freq/'+to+'/'+key(me.p),{op,from:me.p,at:Date.now()})};
+  const sendF=(to,op)=>{if(me)pubRet(NS+'freq/'+to+'/'+key(me.p),{op,from:me.p,tg:tagOf(me),at:Date.now()})};
   const clearF=fk=>{if(me)pubRet(NS+'freq/'+key(me.p)+'/'+fk,null)};
-  const setF=(fk,p,on,st)=>{me.fr[fk]={p,t:Date.now(),on:on?1:0,st};me.at=Date.now();save();changed();later()};
+  const tgOk=x=>/^\d{4}$/.test(x)?x:'';
+  const setF=(fk,p,on,st,tg)=>{me.fr[fk]={p,t:Date.now(),on:on?1:0,st,tg:tgOk(tg)||(me.fr[fk]&&me.fr[fk].tg)||''};me.at=Date.now();save();changed();later()};
   function onReq(fk,d){if(!me||!d||typeof d.from!=='string'||key(d.from)!==fk)return;const f=me.fr[fk],p=d.from.slice(0,16);
     if(d.op==='ask'){if(f&&f.on&&f.st==='ok'){sendF(fk,'ok');clearF(fk);return}
-      if(f&&f.on&&f.st==='out'){setF(fk,p,1,'ok');sendF(fk,'ok');clearF(fk);return} /* on s'était demandé tous les deux */
-      if(!REQ.has(fk)){REQ.set(fk,{k:fk,p,at:+d.at||0});for(const g of reqSubs)try{g({k:fk,p})}catch(e){}}return}
-    if(d.op==='ok'){if(f&&f.on&&f.st==='out')setF(fk,f.p,1,'ok');clearF(fk);return}
+      if(f&&f.on&&f.st==='out'){setF(fk,p,1,'ok',d.tg);sendF(fk,'ok');clearF(fk);return} /* on s'était demandé tous les deux */
+      if(!REQ.has(fk)){REQ.set(fk,{k:fk,p,tg:tgOk(d.tg),at:+d.at||0});for(const g of reqSubs)try{g({k:fk,p})}catch(e){}}return}
+    if(d.op==='ok'){if(f&&f.on&&f.st==='out')setF(fk,f.p,1,'ok',d.tg);clearF(fk);return}
     if(d.op==='no'||d.op==='rm'){if(f&&f.on)setF(fk,f.p,0,f.st);REQ.delete(fk);for(const g of reqSubs)try{g()}catch(e){}clearF(fk)}}
   subs.push(inboxOn);setTimeout(inboxOn,1200);
   return {
-    key,me:()=>me,on:f=>subs.push(f),
+    key,me:()=>me,on:f=>subs.push(f),tag:tagOf,
+    /* « Max#1234 » (pseudo et code ami) */
+    full(a){a=a||me;return a?a.p+'#'+tagOf(a):''},
     async create(p,pin,seed){p=String(p||'').trim().slice(0,16);if(key(p).length<2)return 'Choisis un pseudo d\'au moins 2 lettres ou chiffres.';if(!pinOk(pin))return 'Le code secret doit faire 4 chiffres.';
       const h=await hash(p,pin);let r=await fetchRemote(p);if(!r.acc&&!r.off)r=await fetchRemote(p); /* 2e lecture : on n'écrase jamais un compte qui existe */if(r.off)return 'Pas de connexion internet. Réessaie dans un instant.';
       if(r.acc&&r.acc.h!==h)return 'Ce pseudo est déjà pris. Choisis-en un autre (ou connecte-toi si c\'est le tien).';
@@ -1647,21 +1654,25 @@ const ACC=window.ACC=(()=>{
       me=r.acc;save();changed();return ''},
     logout(){me=null;save();changed()},
     /* ---- amis ---- */
-    friends(){return me?Object.entries(me.fr).filter(([,f])=>f.on&&f.st==='ok').map(([k,f])=>({k,p:f.p,t:f.t})).sort((x,y)=>x.p.localeCompare(y.p,'fr')):[]},
-    pending(){return me?Object.entries(me.fr).filter(([,f])=>f.on&&f.st!=='ok').map(([k,f])=>({k,p:f.p,t:f.t})):[]},
+    friends(){return me?Object.entries(me.fr).filter(([,f])=>f.on&&f.st==='ok').map(([k,f])=>({k,p:f.p,t:f.t,tg:f.tg||''})).sort((x,y)=>x.p.localeCompare(y.p,'fr')):[]},
+    pending(){return me?Object.entries(me.fr).filter(([,f])=>f.on&&f.st!=='ok').map(([k,f])=>({k,p:f.p,t:f.t,tg:f.tg||''})):[]},
     requests(){return me?[...REQ.values()].filter(r=>!(me.fr[r.k]&&me.fr[r.k].on&&me.fr[r.k].st==='ok')):[]},
     onRequest(f){reqSubs.push(f)},
-    accept(fk){const r=REQ.get(fk);if(!me||!r)return;REQ.delete(fk);setF(fk,r.p,1,'ok');sendF(fk,'ok');clearF(fk)},
+    accept(fk){const r=REQ.get(fk);if(!me||!r)return;REQ.delete(fk);setF(fk,r.p,1,'ok',r.tg);sendF(fk,'ok');clearF(fk)},
     refuse(fk){if(!me)return;REQ.delete(fk);sendF(fk,'no');clearF(fk);changed()},
-    async addFriend(p){if(!me)return 'Connecte-toi d\'abord.';p=String(p||'').trim();const k=key(p);if(k.length<2)return 'Tape le pseudo de ton ami.';
-      if(k===key(me.p))return 'C\'est ton propre pseudo !';if(me.fr[k]&&me.fr[k].on)return me.fr[k].st==='ok'?'Il est déjà dans tes amis.':'Demande déjà envoyée : il doit l\'accepter.';
+    async addFriend(p){if(!me)return 'Connecte-toi d\'abord.';p=String(p||'').trim();
+      const mt=p.match(/^(.*?)\s*(?:#\s*|\s)(\d{4})$/),tg=mt?mt[2]:'';if(mt)p=mt[1].trim();const k=key(p);if(k.length<2)return 'Tape le pseudo et le code ami de ton ami, par exemple Max#1234.';
+      if(k===key(me.p))return 'C\'est ton propre code ami !';if(me.fr[k]&&me.fr[k].on)return me.fr[k].st==='ok'?'Il est déjà dans tes amis.':'Demande déjà envoyée : il doit l\'accepter.';
       if(REQ.has(k)){this.accept(k);return ''}
+      if(!tg)return 'Ajoute son code ami après le # : par exemple '+p+'#1234. Il le trouve dans « Mon compte ».';
       const r=await fetchRemote(p);if(r.off)return 'Pas de connexion internet. Réessaie dans un instant.';
-      if(!r.acc)return 'Aucun compte avec ce pseudo. Vérifie l\'orthographe.';
-      this.update(a=>{a.fr[k]={p:r.acc.p,t:Date.now(),on:1,st:'out'}});sendF(k,'ask');return ''},
+      if(!r.acc||tagOf(r.acc)!==tg)return 'Aucun compte avec ce code ami. Vérifie le pseudo et les 4 chiffres après le #.';
+      this.update(a=>{a.fr[k]={p:r.acc.p,t:Date.now(),on:1,st:'out',tg}});sendF(k,'ask');return ''},
     rmFriend(k){const was=me&&me.fr[k];this.update(a=>{if(a.fr[k])a.fr[k]={p:a.fr[k].p,t:Date.now(),on:0,st:a.fr[k].st}});if(was)sendF(k,'rm')},
     /* le compte d'un ami tel qu'il est sur les relais (sans son empreinte de code) */
-    async profile(p){const r=await fetchRemote(p);if(!r.acc)return {off:r.off};const a=r.acc;delete a.h;return {acc:a}},
+    async profile(p){const r=await fetchRemote(p);if(!r.acc)return {off:r.off};const a=r.acc;a.tg=tagOf(a);delete a.h;
+      const k=key(a.p),f=me&&me.fr[k];if(f&&f.tg!==a.tg)this.update(m=>{if(m.fr[k])m.fr[k].tg=a.tg}); /* amis ajoutés avant les codes ami */
+      return {acc:a}},
     async invite(p,code,game){if(!me)return false;try{await brLoad('mqtt')}catch(e){return false}
       const R=relay(),s=JSON.stringify({from:me.p,code,game,at:Date.now()});let n=0;
       await new Promise(res=>{setTimeout(res,6000);for(const c of R.clients)c.on('connect',()=>{c.publish(NS+'inv/'+key(p),s,{qos:1,retain:true},()=>{n++;if(n>=R.clients.length)res()})})});
@@ -2260,7 +2271,7 @@ function renderGames(){
   const net=online()||netPref();
   const where=''; /* le jeu en ligne se lance avec « Créer une partie » en haut de l'accueil */
   const netHint=`<p class="hint">Tes amis rejoignent avec un code, sur leur téléphone (jusqu'à ${MAXP}). Le son sort de cet appareil.</p>`;
-  if(S.game==='duel')h=where+(net?netHint:`<div class="duo"><label class="red">Joueur rouge<input id="p1" maxlength="18" placeholder="Rouge" autocomplete="off" value="${esc(S.duel[0])}"></label><span class="vs">VS</span><label class="blue">Joueur bleu<input id="p2" maxlength="18" placeholder="Bleu" autocomplete="off" value="${esc(S.duel[1])}"></label></div>`)+h+`<label class="tog"><input type="checkbox" id="malus" ${o.malus?'checked':''}><span>Malus en cas d'erreur (−150 points × difficulté)</span></label>`;
+  if(S.game==='duel')h=where+(net?netHint:`<div class="duo"><label class="red">${accName()?'Joueur rouge (toi)':'Joueur rouge'}<input id="p1" maxlength="18" placeholder="Rouge" autocomplete="off" value="${esc(accName()||S.duel[0])}"${accName()?' readonly title="Le pseudo de ton compte"':''}></label><span class="vs">VS</span><label class="blue">Joueur bleu<input id="p2" maxlength="18" placeholder="Bleu" autocomplete="off" value="${esc(S.duel[1])}"></label></div>`)+h+`<label class="tog"><input type="checkbox" id="malus" ${o.malus?'checked':''}><span>Malus en cas d'erreur (−150 points × difficulté)</span></label>`;
   if(S.game==='party')h=where+(net?netHint:`<div class="prow"><input id="pName" maxlength="18" placeholder="Prénom d'un joueur" autocomplete="off" aria-label="Prénom d'un joueur"><button class="btn" id="pAdd">Ajouter</button><span class="pcount" id="pCount"></span></div><div class="tags" id="pTags"></div>`)+h+
     `<div class="prow"><span class="lbl">Version</span>${segHtml('drink',['alcool','gages','rien'],S.drink,['🍺 Avec alcool','🎭 Sans alcool : gages','😇 Soft : aucun malus'])}</div>`+
     (S.nog?`<p class="hint">Aucun malus : ni gorgée, ni gage. Bonne réponse : 1 point (départage au temps de réponse). À la fin, juste le classement.</p>`
@@ -2268,7 +2279,7 @@ function renderGames(){
       :`<label class="tog"><input type="checkbox" id="perRound" ${o.pr?'checked':''}><span>Gorgées à chaque manche ratée (sinon, seulement à la fin)</span></label>`+(!o.pr?`<p class="hint">Personne ne boit pendant la partie. Bonne réponse : 1 point. À la fin : le 1er rien, le 2e 2 gorgées, le 3e 3, et ainsi de suite (égalité départagée au temps de réponse).</p>`:`<div class="prow"><span class="lbl">Intensité</span>${segHtml('int',Object.keys(INT),o.int,Object.values(INT).map(x=>x.n))}</div><p class="hint" id="intHint">Bonne réponse : tu ne ${S.soft?'fais rien':'bois rien'}. ${esc(S.soft?INT[o.int].d.replace(/gorgées?/,m=>m.replace('gorgée','pompe')):INT[o.int].d)} À la fin de la partie : le 1er rien, le 2e ${unit(1)}, le 3e ${unit(2)}… (égalité départagée au temps de réponse).</p>`))+
     `<label class="tog"><input type="checkbox" id="cards" ${o.cards?'checked':''}><span>Cartes spéciales (Réflexe éclair${RG()?'':', Double ou rien, Karaoké…'})</span></label>`+
     (S.drink==='alcool'?`<p class="warn">Jeu réservé aux adultes. Buvez avec modération, gardez de l'eau sur la table et personne ne prend le volant. Chaque joueur a un joker eau par partie pour échapper à une peine.</p>`:'');
-  h+=`<label class="tog"><input type="checkbox" id="miss" ${o.miss!==false?'checked':''}><span>⚡ Défis surprise<small>Des défis tombent au hasard pendant la partie.${ACC.me()?(S.game==='solo'||net?'':` Ils comptent pour ton compte si un joueur s'appelle « ${esc(ACC.me().p)} ».`):' Crée un compte pour garder ceux que tu réussis.'}</small></span></label>`;
+  h+=`<label class="tog"><input type="checkbox" id="miss" ${o.miss!==false?'checked':''}><span>⚡ Défis surprise<small>Des défis tombent au hasard pendant la partie.${ACC.me()?(S.game==='solo'||net?'':` Ils comptent pour ton compte : tu joues sous ton pseudo « ${esc(ACC.me().p)} ».`):' Crée un compte pour garder ceux que tu réussis.'}</small></span></label>`;
   $('#setup').innerHTML=h;
   if(S.game==='party'&&!net)renderParty();
   $('#goBtn').textContent=net?'CRÉER LA PARTIE':'LANCER LA PARTIE';
@@ -2286,7 +2297,7 @@ $('#setup').addEventListener('click',e=>{
   const rp=e.target.closest('[data-rp]');if(rp){S.party.splice(+rp.dataset.rp,1);store.set('party',S.party);renderParty();return}
   if(e.target.closest('#pAdd'))addPlayer();
 });
-$('#setup').addEventListener('input',e=>{if(e.target.id==='p1'||e.target.id==='p2'){S.duel=[($('#p1').value||'').trim(),($('#p2').value||'').trim()];store.set('duel',S.duel)}});
+$('#setup').addEventListener('input',e=>{if((e.target.id==='p1'&&!accName())||e.target.id==='p2'){S.duel=[($('#p1').value||'').trim(),($('#p2').value||'').trim()];store.set('duel',S.duel)}});
 $('#setup').addEventListener('change',e=>{
   if(e.target.id==='malus'){opt().malus=e.target.checked;saveOpt();renderGames()}
   if(e.target.id==='cards'){opt().cards=e.target.checked;saveOpt()}
@@ -2295,10 +2306,15 @@ $('#setup').addEventListener('change',e=>{
 });
 $('#setup').addEventListener('keydown',e=>{if(e.target.id==='pName'&&e.key==='Enter'){e.preventDefault();addPlayer()}});
 function renderParty(){
-  $('#pTags').innerHTML=S.party.length?S.party.map((n,i)=>`<span class="tag">${esc(n)}<button data-rp="${i}" aria-label="Retirer ${esc(n)}">×</button></span>`).join(''):'<span class="empty">Ajoute au moins 2 joueurs.</span>';
-  $('#pCount').textContent=`${S.party.length}/8 joueurs`;
+  const m=accName(),l=S.party.map((n,i)=>[n,i]).filter(([n])=>!m||norm(n)!==norm(m));
+  $('#pTags').innerHTML=(m?`<span class="tag me" title="Le pseudo de ton compte">👤 ${esc(m)}</span>`:'')+(l.length?l.map(([n,i])=>`<span class="tag">${esc(n)}<button data-rp="${i}" aria-label="Retirer ${esc(n)}">×</button></span>`).join(''):m?'':'<span class="empty">Ajoute au moins 2 joueurs.</span>');
+  $('#pCount').textContent=`${partyNames().length}/8 joueurs`;
 }
-function addPlayer(){const v=$('#pName').value.trim().slice(0,18);if(!v)return;if(S.party.length>=8)return showErr('8 joueurs maximum.');if(S.party.some(n=>norm(n)===norm(v)))return showErr('Ce prénom est déjà dans la liste.');hideErr();S.party.push(v);store.set('party',S.party);$('#pName').value='';renderParty();$('#pName').focus()}
+/* connecté : ton nom dans toutes les parties est le pseudo de ton compte (Max, 02/12/2026) */
+function accName(){const a=ACC.me();return a?a.p:''}
+const withMe=l=>{const m=accName();return m?[m,...l.filter(n=>norm(n)!==norm(m))]:[...l]};
+const partyNames=()=>withMe(S.party).slice(0,8);
+function addPlayer(){const v=$('#pName').value.trim().slice(0,18);if(!v)return;if(partyNames().length>=8)return showErr('8 joueurs maximum.');if(partyNames().some(n=>norm(n)===norm(v)))return showErr(norm(v)===norm(accName())?'C\'est déjà toi (le pseudo de ton compte).':'Ce prénom est déjà dans la liste.');hideErr();S.party.push(v);store.set('party',S.party);$('#pName').value='';renderParty();$('#pName').focus()}
 
 /* ---------- partie ---------- */
 function show(id){for(const s of ['home','lobby','game','results','ctl','feat'])$('#'+s).classList.toggle('hide',s!==id);$('#hud').classList.toggle('hide',id!=='game');document.body.dataset.screen=id;window.scrollTo(0,0)}
@@ -2307,9 +2323,9 @@ function start(){
   const p=playlist();
   if(!p){if(S.mode==='link')return showErr('Colle le lien de ta playlist puis appuie sur « Charger » (ou passe sur « Par style »).');setMode('pick');return showErr('Choisis tes artistes puis clique sur « Valider la sélection » (ou passe sur « Par style »).')}
   if(online())return openLobby();
-  let names=['Toi'];
-  if(S.game==='duel')names=[S.duel[0]||'Rouge',S.duel[1]||'Bleu'];
-  if(S.game==='party'){if(S.party.length<2)return showErr('Ajoute au moins 2 joueurs pour le mode Babinski.');names=[...S.party]}
+  const me=accName();let names=[me||'Toi'];
+  if(S.game==='duel'){names=[me||S.duel[0]||'Rouge',S.duel[1]||'Bleu'];if(norm(names[1])===norm(names[0]))names[1]='Bleu'}
+  if(S.game==='party'){names=partyNames();if(names.length<2)return showErr('Ajoute au moins '+(me?'1 autre joueur':'2 joueurs')+' pour le mode Babinski.')}
   S.online=false;
   const er=begin(p,names.map(name=>({name})));
   if(er)showErr(er);
@@ -2774,7 +2790,7 @@ const CODE_L='BCDFGHJKLMNPQRSTVWXZ';
 function joinUrl(){const u=new URL(location.pathname,location.origin);u.searchParams.set('join',NET.code);const q=new URLSearchParams(location.search).get('peer');if(q)u.searchParams.set('peer',q);return u.href}
 function nsend(e,m){if(!e||!e.conn||!e.conn.open)return;try{e.conn.send(m)}catch(err){}}
 function netEach(make){if(!S.online)return;S.pl.forEach((pl,k)=>{if(!pl.net||pl.net.host)return;const m=make(pl,k);if(m){pl.net.last=m;nsend(pl.net,m)}})}
-const hostEntry=()=>({name:(S.hostName||'').trim()||'Hôte',host:true,on:true});
+const hostEntry=()=>({name:accName()||(S.hostName||'').trim()||'Hôte',host:true,on:true});
 function lobbyPlayers(){return [...(S.hostPlays?[hostEntry()]:[]),...NET.lobby.filter(e=>e.on)]}
 /* équipes (Duel en ligne) : 0 = Rouge, 1 = Bleu */
 const TN=['Rouge','Bleu'];
@@ -2791,7 +2807,7 @@ async function openLobby(){
   S.online=false;NET.started=false;NET.lobby=NET.lobby.filter(e=>e.on);
   const p=playlist();
   lbModeText();$('#lbChg').classList.add('hide');
-  $('#lbPlay').checked=S.hostPlays;$('#lbName').value=S.hostName;$('#lbErr').classList.add('hide');
+  $('#lbPlay').checked=S.hostPlays;$('#lbName').value=accName()||S.hostName;$('#lbName').readOnly=!!accName();$('#lbName').title=accName()?'Le pseudo de ton compte':'';$('#lbErr').classList.add('hide');
   $('#lbTeams').checked=S.teams;$('#lbTeamsW').classList.toggle('hide',S.game!=='duel');
   keepAwake(true);show('lobby');renderLobby();
   if(NET.peer&&!NET.peer.destroyed){bcastLobby();return}
@@ -2823,7 +2839,7 @@ function renderLobby(){
 $('#lbPlay').addEventListener('change',e=>{S.hostPlays=e.target.checked;store.set('hostPlays',S.hostPlays);renderLobby();bcastLobby()});
 $('#lbTeams').addEventListener('change',e=>{S.teams=e.target.checked;store.set('teams',S.teams);if(S.teams){lobbyPlayers().forEach((x,i)=>{const t=i%2;if(x.host)S.hostTm=t;else x.tm=t})}renderLobby();bcastLobby()});
 $('#lbPlayers').addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(!b||!tmOn())return;const x=lobbyPlayers()[+b.dataset.sw];if(!x)return;if(x.host)S.hostTm=1-tmOf(x);else x.tm=1-tmOf(x);renderLobby();bcastLobby()});
-$('#lbName').addEventListener('input',e=>{S.hostName=e.target.value.slice(0,18);store.set('hostName',S.hostName);renderLobby()});
+$('#lbName').addEventListener('input',e=>{if(accName())return;S.hostName=e.target.value.slice(0,18);store.set('hostName',S.hostName);renderLobby()});
 $('#lbName').addEventListener('change',bcastLobby);
 $('#lbCopy').addEventListener('click',async()=>{
   const url=joinUrl(),b=$('#lbCopy');
@@ -3151,11 +3167,12 @@ function renderAcc(err){
       <p class="lead">Salut <b>${esc(a.p)}</b> ! Tu es connecté sur cet appareil. Tes scores et tes missions sont enregistrés.</p>${bdgTag(a)}
       <div class="tiles"><div><b>${a.g.n}</b><small>parties</small></div><div><b>${Object.values(a.go).filter(g=>g.ok).length}/${GOALS.length}</b><small>missions</small></div><div><b>${best?fmt(best):'—'}</b><small>record solo</small></div></div>
       <h3>👥 Mes amis</h3>
-      <div class="frbox"><div class="searchbox lkrow"><input id="frIn" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pseudo d'un ami" aria-label="Pseudo d'un ami"><button class="btn y" id="frAdd"${AV.fbusy?' disabled':''}>${AV.fbusy?'…':'Ajouter'}</button></div>
+      <div class="frbox"><div class="frme"><span>Ton code ami<b>${esc(ACC.full(a))}</b></span><button class="btn alt sm" id="frCopy">${AV.fcp?'Copié ✓':'Copier'}</button></div>
+      <div class="searchbox lkrow"><input id="frIn" maxlength="22" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Code ami : Pseudo#1234" aria-label="Code ami d'un ami, par exemple Max#1234"><button class="btn y" id="frAdd"${AV.fbusy?' disabled':''}>${AV.fbusy?'…':'Ajouter'}</button></div>
       <div class="err${AV.ferr?'':' hide'}" role="alert">${esc(AV.ferr||'')}</div>${AV.fok&&!AV.ferr?`<p class="hint okm">${esc(AV.fok)}</p>`:''}
-      ${ACC.requests().length?`<h4 class="frh">Demandes reçues</h4><ul class="mis frq">${ACC.requests().map(r=>`<li><i>${esc(r.p.slice(0,1).toUpperCase())}</i><span><b>${esc(r.p)}</b><small>veut être ton ami</small></span><em><button class="btn y sm" data-fok="${esc(r.k)}">Accepter</button><button class="btn ghost sm" data-fno="${esc(r.k)}">Refuser</button></em></li>`).join('')}</ul>`:''}
-      ${ACC.pending().length?`<h4 class="frh">Demandes envoyées</h4><ul class="mis frq">${ACC.pending().map(f=>`<li class="no"><i>${esc(f.p.slice(0,1).toUpperCase())}</i><span><b>${esc(f.p)}</b><small>En attente : il doit accepter</small></span><em><button class="btn ghost sm" data-fcx="${esc(f.k)}">Annuler</button></em></li>`).join('')}</ul>`:''}
-      ${ACC.friends().length?`<ul class="mis frl">${ACC.friends().map(f=>`<li data-fr="${esc(f.k)}"><i>${esc(f.p.slice(0,1).toUpperCase())}</i><span><b>${esc(f.p)}</b><small>Voir son compte, l'inviter à jouer</small></span><em>Voir ›</em></li>`).join('')}</ul>`:`<p class="hint">Envoie une demande avec le pseudo de tes amis (ils doivent avoir un compte et accepter) : tu verras leurs records, leurs missions et leurs futurs stickers, et tu pourras les inviter dans ta partie en un clic.</p>`}</div>
+      ${ACC.requests().length?`<h4 class="frh">Demandes reçues</h4><ul class="mis frq">${ACC.requests().map(r=>`<li><i>${esc(r.p.slice(0,1).toUpperCase())}</i><span><b>${esc(r.p)}${r.tg?`<u>#${r.tg}</u>`:''}</b><small>veut être ton ami</small></span><em><button class="btn y sm" data-fok="${esc(r.k)}">Accepter</button><button class="btn ghost sm" data-fno="${esc(r.k)}">Refuser</button></em></li>`).join('')}</ul>`:''}
+      ${ACC.pending().length?`<h4 class="frh">Demandes envoyées</h4><ul class="mis frq">${ACC.pending().map(f=>`<li class="no"><i>${esc(f.p.slice(0,1).toUpperCase())}</i><span><b>${esc(f.p)}${f.tg?`<u>#${f.tg}</u>`:''}</b><small>En attente : il doit accepter</small></span><em><button class="btn ghost sm" data-fcx="${esc(f.k)}">Annuler</button></em></li>`).join('')}</ul>`:''}
+      ${ACC.friends().length?`<ul class="mis frl">${ACC.friends().map(f=>`<li data-fr="${esc(f.k)}"><i>${esc(f.p.slice(0,1).toUpperCase())}</i><span><b>${esc(f.p)}${f.tg?`<u>#${f.tg}</u>`:''}</b><small>Voir son compte, l'inviter à jouer</small></span><em>Voir ›</em></li>`).join('')}</ul>`:`<p class="hint">Envoie une demande avec le code ami de tes amis, par exemple Max#1234 (ils le trouvent ici, dans « Mon compte », et doivent accepter) : tu verras leurs records, leurs missions et leurs futurs stickers, et tu pourras les inviter dans ta partie en un clic.</p>`}</div>
       <h3>🎯 Missions</h3>
       <p class="hint">Un score à faire en une seule partie, sur un artiste ou une playlist (en Solo ou en Duel). Chaque mission réussie donne son sticker et son badge. Touche une mission pour la jouer.</p>
       <ul class="mis goals">${GOALS.map(g=>{const st=a.go[g.id]||{b:0,ok:0},r=st.r|0;return `<li class="${st.ok?'done':''}" data-goal="${g.id}"><i class="stki">${STK.svg(g.id,r)}</i><span><b>${esc(g.n)}</b><small>${esc(goalText(g))}${st.b&&!st.ok?` Ton meilleur : ${fmt(st.b)}.`:''}${r?` Rang : ${STK.RANKS[r].n}.`:''}</small></span><em>${st.ok?(r<6?'Monter ›':'💎'):'Jouer ›'}</em></li>`}).join('')}</ul>
@@ -3216,7 +3233,7 @@ function stkPaint(){haloPaint();const a=ACC.me(),s=a?a.dp.s:[];
   document.body.classList.toggle('stk0',!!(a&&a.dp.s[0]&&rOf(a,a.dp.s[0])))}
 function renderFriend(){
   const F=AV.fv,el=$('#vAcc'),a=F.acc,GN={solo:'Solo',duel:'Duel',party:'Babinski',feat:'Feat'};
-  let h=`<div class="mhead"><button class="mback" id="frBack" aria-label="Retour à mon compte">‹</button><h1 class="menuh">${esc(F.p)}</h1></div><div class="acc">`;
+  let h=`<div class="mhead"><button class="mback" id="frBack" aria-label="Retour à mon compte">‹</button><h1 class="menuh">${esc(F.p)}</h1></div><div class="acc">${a?`<p class="hint frtg">Code ami : <b>${esc(a.p+'#'+a.tg)}</b></p>`:''}`;
   if(F.load)h+=`<p class="lead">Chargement du compte de ${esc(F.p)}…</p>`;
   else if(!a)h+=`<p class="lead">${F.off?'Pas de connexion internet. Réessaie dans un instant.':'Je ne trouve plus ce compte.'}</p>`;
   else{const best=Math.max(0,...Object.values(a.best)),hist=[...a.hist].reverse().slice(0,5),won=Object.entries(MI).filter(([k])=>a.mi.by[k]);
@@ -3273,6 +3290,7 @@ $('#vAcc').addEventListener('click',async e=>{
   if(fo){ACC.accept(fo.dataset.fok);rqGone(fo.dataset.fok);return renderAcc()}if(fn){ACC.refuse(fn.dataset.fno);rqGone(fn.dataset.fno);return renderAcc()}if(fc){ACC.rmFriend(fc.dataset.fcx);return renderAcc()}
   if(e.target.closest('#frInv')&&AV.fv){const p=AV.fv.p;AV.fv.msg='Création de la partie…';renderAcc();return invFriend(p)}
   if(e.target.closest('#frRm')&&AV.fv){ACC.rmFriend(AV.fv.k);AV.fv=null;return renderAcc()}
+  if(e.target.closest('#frCopy')){const t=ACC.full();try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'Blind Rush',text:`Ajoute-moi en ami sur Blind Rush : ${t}`,url:location.origin+location.pathname});return}await navigator.clipboard.writeText(t);AV.fcp=1;renderAcc();setTimeout(()=>{AV.fcp=0;if(!$('#frCopy'))return;renderAcc()},1800)}catch(err){}return}
   if(e.target.closest('#frAdd')&&!AV.fbusy){const v=$('#frIn').value;AV.fbusy=true;AV.ferr='';renderAcc();const er=await ACC.addFriend(v);AV.fbusy=false;AV.ferr=er;AV.fok=er?'':'Demande envoyée ✓ Ton ami doit l\'accepter.';renderAcc();if(er){const i=$('#frIn');if(i){i.value=v;i.focus()}}return}
   const sk=e.target.closest('[data-stk]');if(sk&&!AV.fv){AV.stk=AV.stk===sk.dataset.stk?null:sk.dataset.stk;renderAcc();const p=$('#stkPan');if(p)p.scrollIntoView({block:'nearest',behavior:'smooth'});return}
   const pu=e.target.closest('[data-put]');if(pu&&AV.stk){const i=+pu.dataset.put,id=AV.stk;ACC.display(d=>{d.s=d.s.map(x=>x===id?null:x);if(i>=0)d.s[i]=id});return}
@@ -3289,7 +3307,7 @@ $('#vAcc').addEventListener('click',async e=>{
   }
 });
 $('#vAcc').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('#accGo').click()}});
-window.BR_T={RK_N,rkCnt,goalAfter,rankOf,rkNeed,stkPaint,wShow,goalPlay,GOALS,accOpen,ftLoad,ARTIDX,buildRounds,buildList,PLS,CATS,rkOf,histAdd,HIST,HART}; /* pour les tests automatiques */
+window.BR_T={ftSetup,openLobby,RK_N,rkCnt,goalAfter,rankOf,rkNeed,stkPaint,wShow,goalPlay,GOALS,accOpen,ftLoad,ARTIDX,buildRounds,buildList,PLS,CATS,rkOf,histAdd,HIST,HART}; /* pour les tests automatiques */
 ACC.on(()=>{accBtn();stkPaint();if(!$('#vAcc').classList.contains('hide')&&!AV.busy)renderAcc();if(document.body.dataset.view==='setup')renderGames()});
 accBtn();stkPaint();
 /* ---------- mode Feat : chacun à son tour cite un artiste qui a fait un feat avec l'artiste choisi ----------
@@ -3313,20 +3331,20 @@ function ftSetup(){
     <h3 class="plh">Le mode</h3>
     <div class="prow">${segHtml('ftm',['normal','patate'],F.mode,['🎤 Normal','🥔 Patate chaude'])}</div>
     <p class="hint" id="ftHint"></p>
-    <label class="tog"><input type="checkbox" id="ftMi" ${F.miOn?'checked':''}><span>⚡ Défis surprise : des défis tombent au hasard pendant la partie${ACC.me()?` (ils comptent pour ton compte si un joueur s'appelle « ${esc(ACC.me().p)} »)`:' (crée un compte pour garder ceux que tu réussis)'}</span></label>
+    <label class="tog"><input type="checkbox" id="ftMi" ${F.miOn?'checked':''}><span>⚡ Défis surprise : des défis tombent au hasard pendant la partie${ACC.me()?` (ils comptent pour ton compte : tu joues sous ton pseudo « ${esc(ACC.me().p)} »)`:' (crée un compte pour garder ceux que tu réussis)'}</span></label>
     <h3 class="plh">L'artiste</h3>
     <div class="searchbox lkrow"><input id="ftQ" type="search" autocomplete="off" placeholder="Cherche un artiste : Jul, Gims, Drake…" aria-label="Chercher un artiste"><button class="btn y" id="ftRnd">🎲 Au hasard</button></div>
     <div class="chips" id="ftArts"></div>
     <div class="err hide" id="ftErr" role="alert"></div>
   </div>`);
-  const tags=()=>{$('#ftTags').innerHTML=F.players.length?F.players.map((n,i)=>`<span class="tag">${esc(n)}<button data-ftrm="${i}" aria-label="Retirer ${esc(n)}">×</button></span>`).join(''):'<span class="empty">Ajoute au moins 2 joueurs.</span>'};
+  const tags=()=>{const m=accName(),l=F.players.map((n,i)=>[n,i]).filter(([n])=>!m||norm(n)!==norm(m));$('#ftTags').innerHTML=(m?`<span class="tag me" title="Le pseudo de ton compte">👤 ${esc(m)}</span>`:'')+(l.length?l.map(([n,i])=>`<span class="tag">${esc(n)}<button data-ftrm="${i}" aria-label="Retirer ${esc(n)}">×</button></span>`).join(''):m?'':'<span class="empty">Ajoute au moins 2 joueurs.</span>')};
   const hint=()=>{$('#ftHint').textContent=F.mode==='patate'?'Une bombe cachée tourne. Bonne réponse : tu passes la patate au suivant. Si elle explose dans tes mains, tu es éliminé. Le dernier en jeu gagne.':`${FTN} secondes par tour. Bonne réponse : 1 point. Si personne ne trouve pendant un tour complet, la partie s'arrête. Le plus de points gagne.`};
   const arts=()=>{const q=norm($('#ftQ').value);const l=q?ARTISTS.filter(a=>a.k.includes(q)).sort((a,b)=>(b.k.startsWith(q)-a.k.startsWith(q))||(b.w-a.w)||(b.tracks.length-a.tracks.length)).slice(0,12):shuffle(pop).slice(0,12);
     $('#ftArts').innerHTML=l.map(a=>`<button class="chip" data-fta="${a.i}" style="--ca:#ffd23f;--cb2:#ff4a1c">${esc(a.n)}</button>`).join('')||'<span class="empty">Aucun artiste trouvé.</span>'};
   tags();hint();arts();
   const err=m=>{const e=$('#ftErr');e.textContent=m;e.classList.remove('hide')};
-  const add=()=>{const v=$('#ftName').value.trim().slice(0,18);if(!v)return;if(F.players.length>=12)return err('12 joueurs maximum.');if(F.players.some(n=>norm(n)===norm(v)))return err('Ce prénom est déjà dans la liste.');F.players.push(v);store.set('ftp',F.players);$('#ftName').value='';$('#ftErr').classList.add('hide');tags();$('#ftName').focus()};
-  const go=a=>{if(F.players.length<2)return err('Ajoute au moins 2 joueurs.');ftLoad(a)};
+  const add=()=>{const v=$('#ftName').value.trim().slice(0,18);if(!v)return;if(withMe(F.players).length>=12)return err('12 joueurs maximum.');if(withMe(F.players).some(n=>norm(n)===norm(v)))return err(norm(v)===norm(accName())?'C\'est déjà toi (le pseudo de ton compte).':'Ce prénom est déjà dans la liste.');F.players.push(v);store.set('ftp',F.players);$('#ftName').value='';$('#ftErr').classList.add('hide');tags();$('#ftName').focus()};
+  const go=a=>{if(withMe(F.players).length<2)return err(accName()?'Ajoute au moins 1 autre joueur.':'Ajoute au moins 2 joueurs.');ftLoad(a)};
   $('#ftBack').onclick=()=>{show('home');view('multi')};
   $('#ftAdd').onclick=add;$('#ftName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
   $('#ftTags').onclick=e=>{const b=e.target.closest('[data-ftrm]');if(!b)return;F.players.splice(+b.dataset.ftrm,1);store.set('ftp',F.players);tags()};
@@ -3365,7 +3383,7 @@ async function ftLoad(a){
   const col=await ftCollect(a);
   if(col.size<5){ftSetup();const e=$('#ftErr');e.textContent=`Je n'ai trouvé que ${plural(col.size,'feat')} pour ${a.n}. Choisis un autre artiste.`;e.classList.remove('hide');return}
   F.art=a;F.col=col;F.said=[];F.cur=0;F.miss=0;F.out=[];
-  F.pl=F.players.map(name=>({name,pts:0,out:false,mi:0}));
+  F.pl=withMe(F.players).slice(0,12).map(name=>({name,pts:0,out:false,mi:0}));
   F.round=1;F.turns=0;F.miN=0;F.saved=false;ftTurn(true);
 }
 const lev=(a,b)=>{if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return m||n;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
@@ -3458,6 +3476,7 @@ window.brReady&&brReady();
 <script>
 /* ---------- manette : le téléphone d'un joueur qui rejoint une partie en ligne ---------- */
 (()=>{
+const accName=()=>{const a=window.ACC&&ACC.me();return a?a.p:''}; /* connecté : on joue sous le pseudo du compte */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plural=(n,w)=>`${n} ${w}${n>1?'s':''}`;
@@ -3490,7 +3509,7 @@ const top=(l,r)=>`<div class="ctl-top"><span>${l}</span><span>${r}</span></div>`
 function joinScreen(err){
   screen(`<h1>Rejoindre une partie</h1><p class="ctl-sub">Tape le code affiché sur l'écran de l'hôte.</p>
   <label>Code de la partie<input id="cCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(C.code)}" aria-label="Code de la partie, 4 lettres"></label>
-  <label>Ton prénom<input id="cName" maxlength="18" autocomplete="nickname" value="${esc(C.name)}"></label>
+  ${accName()?`<label>Ton pseudo (ton compte)<input id="cName" maxlength="18" value="${esc(accName())}" readonly></label>`:`<label>Ton prénom<input id="cName" maxlength="18" autocomplete="nickname" value="${esc(C.name)}"></label>`}
   <button class="go" id="cGo">REJOINDRE</button>
   <div class="err${err?'':' hide'}" id="cErr" role="alert">${esc(err||'')}</div>
   <button class="btn alt" id="cBack">Retour à l'accueil</button>`);
@@ -3498,10 +3517,10 @@ function joinScreen(err){
 }
 function cErr(m){const e=$('#cErr');if(e){e.textContent=m;e.classList.remove('hide')}}
 async function go(){
-  const code=($('#cCode').value||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4),name=($('#cName').value||'').trim().slice(0,18);
+  const code=($('#cCode').value||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4),name=accName()||($('#cName').value||'').trim().slice(0,18);
   if(code.length!==4)return cErr('Le code fait 4 lettres.');
   if(!name)return cErr('Choisis un prénom.');
-  C.code=code;C.name=name;ls.set('cname',name);C.left=false;C.joined=false;
+  C.code=code;C.name=name;if(!accName())ls.set('cname',name);C.left=false;C.joined=false;
   const b=$('#cGo');b.disabled=true;b.textContent='CONNEXION…';
   try{await connect()}catch(e){joinScreen(e.message)}
 }
@@ -3675,7 +3694,7 @@ function goHome(){
 $('#logo').addEventListener('click',goHome);
 $('#logo').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goHome()}});
 const j=new URLSearchParams(location.search).get('join');
-if(j){C.code=j.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);joinScreen();if(C.name&&C.code.length===4&&(ls.get('ccode','')===C.code||new URLSearchParams(location.search).get('inv')))go()} /* invitation d'un ami : on rejoint tout de suite */
+if(j){C.code=j.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);joinScreen();if((accName()||C.name)&&C.code.length===4&&(ls.get('ccode','')===C.code||new URLSearchParams(location.search).get('inv')))go()} /* invitation d'un ami : on rejoint tout de suite */
 })();
 
 /* décor animé du fond : choisi selon l'écran (menus = vinyle, sinon l'objet du mode) */
