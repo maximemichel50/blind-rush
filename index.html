@@ -287,8 +287,45 @@ body[data-game=party][data-screen=game] .lights i{opacity:.4;animation-duration:
 .np.t0{box-shadow:inset 5px 0 0 #e63946}.np.t1{box-shadow:inset 5px 0 0 #2f6bff}
 .tn0{color:#ff6b75}.tn1{color:#7ba3ff}
 .go:disabled{opacity:.45;cursor:not-allowed;transform:none}
+/* fenêtre « Artistes de la partie » */
+.asheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.asin{background:#141116;color:var(--ink);width:min(640px,100%);max-height:86vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 28px;display:grid;gap:10px;box-shadow:0 -10px 40px rgba(0,0,0,.6);border-top:1px solid rgba(255,255,255,.14)}
+.ashead{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-16px;background:#141116;padding:4px 0;z-index:1}
+.ashead b{font:var(--fdw) 22px var(--fd);text-transform:uppercase}
+.asin .plh{margin:6px 0 0}.asin .plh small{font-weight:500;opacity:.6;text-transform:none;letter-spacing:0}
+.asin .chips{gap:6px}.asin .chip{min-height:38px;padding:6px 12px;font-size:14px}
+.asin .searchbox input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#0c0b0d;color:var(--ink)}
+body.asopen{overflow:hidden}
+#lbChg>[data-artopen]{margin:4px 0 6px}
+/* accueil : les 3 raccourcis sur une seule ligne (navigation simplifiée, Max 04/12/2026) */
+.qnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 10px}
+.qn{display:grid;justify-items:center;gap:2px;padding:12px 6px;border-radius:16px;background:rgba(12,12,12,.82);border:1px solid rgba(255,255,255,.16);color:var(--ink);text-align:center;min-height:86px;align-content:center}
+.qn:active{transform:translateY(1px)}
+.qn i{font-style:normal;font-size:24px;line-height:1}
+.qn b{font-size:14px;font-weight:700}
+.qn small{font-size:11px;opacity:.65;min-height:1.2em}
+.qn small .pcoin{font-size:11px;gap:3px;margin-left:0}
+#vMulti .bigchoice.cards .mode.big[data-go=feat]{grid-column:1/-1;justify-self:center;width:calc(50% - 7px)}
+.qn[data-join]{border-color:color-mix(in srgb,var(--acc) 70%,transparent)}
 /* couleurs façon Kahoot pour les 4 réponses */
 .q0{--q:#e21b3c}.q1{--q:#1368ce}.q2{--q:#d89e00}.q3{--q:#26890c}
+/* partout (Solo, Duel, Babinski, en ligne) : de vraies cases de couleur, comme sur les téléphones (Max, 04/12/2026) */
+:root .ans.kh:not(.right):not(.wrong),:root .roc.kh:not(.right){background:var(--q)!important;color:#fff!important;border:0!important;box-shadow:0 4px 0 rgba(0,0,0,.3)!important;border-radius:14px}
+:root .ans.kh span,:root .roc.kh span{color:#fff!important}
+:root .ans.kh .k,:root .roc.kh .k{background:rgba(0,0,0,.2)!important;color:#fff!important;border:0!important;font-family:system-ui,sans-serif}
+:root .ans.kh:not(:disabled):active{transform:translateY(3px)}
+:root .ans.kh.locked:not(.right):not(.wrong){box-shadow:0 0 0 4px #fff!important;opacity:1}
+:root .ans.kh.dim,:root .roc.kh.dim{opacity:.35}
+:root .roc.kh.right{background:#17b45a!important;color:#fff!important;box-shadow:0 0 0 3px #3dff9a!important;border:0!important}
+/* téléphone : 4 cases en 2 × 2, comme la manette des amis */
+@media(max-width:600px){
+ .pads:not(.two) .answers:has(.kh){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .pads:not(.two) .ans.kh{flex-direction:column;justify-content:center;text-align:center;gap:4px;min-height:104px;padding:10px 8px}
+ .pads:not(.two) .ans.kh .k{width:28px;height:28px;font-size:16px}
+ .pads:not(.two) .ans.kh b{font-size:15px}
+ .pads:not(.two) .ans.kh>span:last-child{width:100%;min-width:0}
+ .pads:not(.two) .ans.kh b+span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+}
 :root .pads.net .roc .k,:root .pads.net .ans .k{background:var(--q);color:#fff}
 .hostlbl{margin:0 0 8px;font-weight:800}
 .netdesk{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:center}
@@ -923,6 +960,14 @@ body[data-deco=feat] h1{color:#ffd23f!important}
 <div class="orb" aria-hidden="true"></div><div class="deco" aria-hidden="true"><div class="dhalo"></div><div class="dvin"><div class="dpic"><img alt=""><img alt=""></div><svg viewBox="-100 -100 200 200"><circle r="99" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="1"/><circle r="24" fill="none" stroke="rgba(255,255,255,.22)" stroke-width=".4"/><circle r="18" fill="none" stroke="rgba(255,255,255,.12)" stroke-width=".4"/><g class="dtxt"><text x="0" y="-62" text-anchor="middle">©2026</text><text x="0" y="-57.5" text-anchor="middle">BR</text><text x="-70" y="1.5" text-anchor="start">FACE A</text><text x="70" y="-3" text-anchor="end">STÉRÉO</text><text x="70" y="6" text-anchor="end" class="dbig">33⅓</text><text x="0" y="68" text-anchor="middle" id="dname">BLIND RUSH</text></g></svg></div><div class="dsheen"></div><div class="dball"><b></b></div><svg class="dchr" viewBox="-100 -122 200 222"><rect x="-14" y="-120" width="28" height="14" rx="4" class="dfa"/><rect x="-6" y="-108" width="12" height="14" class="dfa"/><rect x="58" y="-92" width="18" height="12" rx="3" transform="rotate(45 67 -86)" class="dfa"/><circle r="90" class="dbody"/><circle r="90" fill="none" class="dst" stroke-width="6"/><g class="dst"><line x1="0" y1="-72" x2="0" y2="-86" transform="rotate(0)" stroke-width="4"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(6)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(12)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(18)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(24)" stroke-width="1.5"/><line x1="0" y1="-72" x2="0" y2="-86" transform="rotate(30)" stroke-width="4"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(36)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(42)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(48)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(54)" stroke-width="1.5"/><line x1="0" y1="-72" x2="0" y2="-86" transform="rotate(60)" stroke-width="4"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(66)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(72)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(78)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(84)" stroke-width="1.5"/><line x1="0" y1="-72" x2="0" y2="-86" transform="rotate(90)" stroke-width="4"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(96)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(102)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(108)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(114)" stroke-width="1.5"/><line x1="0" y1="-72" x2="0" y2="-86" transform="rotate(120)" stroke-width="4"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(126)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(132)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(138)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(144)" stroke-width="1.5"/><line x1="0" y1="-72" x2="0" y2="-86" transform="rotate(150)" stroke-width="4"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(156)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(162)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(168)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(174)" stroke-width="1.5"/><line x1="0" y1="-72" x2="0" y2="-86" transform="rotate(180)" stroke-width="4"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(186)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(192)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(198)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(204)" stroke-width="1.5"/><line x1="0" y1="-72" x2="0" y2="-86" transform="rotate(210)" stroke-width="4"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(216)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(222)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(228)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(234)" stroke-width="1.5"/><line x1="0" y1="-72" x2="0" y2="-86" transform="rotate(240)" stroke-width="4"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(246)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(252)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(258)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(264)" stroke-width="1.5"/><line x1="0" y1="-72" x2="0" y2="-86" transform="rotate(270)" stroke-width="4"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(276)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(282)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(288)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(294)" stroke-width="1.5"/><line x1="0" y1="-72" x2="0" y2="-86" transform="rotate(300)" stroke-width="4"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(306)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(312)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(318)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(324)" stroke-width="1.5"/><line x1="0" y1="-72" x2="0" y2="-86" transform="rotate(330)" stroke-width="4"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(336)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(342)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(348)" stroke-width="1.5"/><line x1="0" y1="-80" x2="0" y2="-86" transform="rotate(354)" stroke-width="1.5"/></g><g class="dhand"><line y1="12" y2="-74" class="dst" stroke-width="4" stroke-linecap="round"/></g><circle r="7" class="dfa"/></svg><svg class="dbell" viewBox="-100 -100 200 200"><rect x="-86" y="56" width="172" height="20" rx="5" fill="#2a2a2a"/><rect x="-86" y="56" width="172" height="5" rx="2" fill="#444"/><g class="dbg"><circle cy="-28" r="10" class="dfa"/><path d="M-74 56A74 74 0 0 1 74 56Z" class="dfa"/><path d="M-50 40A52 52 0 0 1 -10 -14" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="7" stroke-linecap="round"/><rect x="-80" y="48" width="160" height="10" rx="3" fill="#0d0a07" opacity=".35"/></g><g class="dham"><line x1="96" y1="96" x2="40" y2="-10" stroke="#555" stroke-width="7" stroke-linecap="round"/><rect x="18" y="-26" width="34" height="22" rx="6" transform="rotate(-28 35 -15)" fill="#eee"/></g></svg><svg class="dmic" viewBox="-100 -112 200 222"><g class="dms"><path d="M-58 -10Q-58 52 0 52Q58 52 58 -10" fill="none" class="dst" stroke-width="7" stroke-linecap="round"/><line y1="52" y2="96" class="dst" stroke-width="8"/><rect x="-44" y="-108" width="88" height="128" rx="44" class="dbody"/><g stroke="rgba(242,230,208,.28)" stroke-width="2.5" clip-path="url(#dmc)"><line x1="-38" x2="38" y1="-70" y2="-70"/><line x1="-38" x2="38" y1="-61" y2="-61"/><line x1="-38" x2="38" y1="-52" y2="-52"/><line x1="-38" x2="38" y1="-43" y2="-43"/><line x1="-38" x2="38" y1="-34" y2="-34"/><line x1="-38" x2="38" y1="-25" y2="-25"/><line x1="-38" x2="38" y1="-16" y2="-16"/><line x1="-38" x2="38" y1="-7" y2="-7"/><line x1="-38" x2="38" y1="2" y2="2"/></g><clipPath id="dmc"><rect x="-44" y="-108" width="88" height="128" rx="44"/></clipPath><rect x="-44" y="-108" width="88" height="128" rx="44" fill="none" class="dst" stroke-width="6"/><rect x="-46" y="-4" width="92" height="16" rx="4" class="dfa"/></g><ellipse cy="100" rx="56" ry="9" fill="#2a2a2a"/></svg></div><div class="grain" aria-hidden="true"></div>
 <div class="bgword" id="bgword" aria-hidden="true">WORLD</div>
 <div class="invt hide" id="invT" role="alert"></div>
+<div class="asheet hide" id="artSheet" role="dialog" aria-modal="true" aria-labelledby="artTitle"><div class="asin">
+  <div class="ashead"><b id="artTitle">Artistes de la partie</b><button class="btn y sm" id="artDone">OK</button></div>
+  <p class="hint" id="artInfo"></p>
+  <div class="searchbox"><input id="artQ" type="search" autocomplete="off" placeholder="Ajoute un artiste : Jul, Angèle…" aria-label="Chercher un artiste à ajouter"></div>
+  <div class="chips" id="artRes"></div>
+  <h3 class="plh">Dans la partie <small>· touche pour retirer</small></h3><div class="chips" id="artIn"></div>
+  <div id="artOutW" class="hide"><h3 class="plh">Retirés <small>· touche pour remettre</small></h3><div class="chips" id="artOut"></div></div>
+</div></div>
 <div class="wrap">
   <header>
     <div class="logo" id="logo" role="link" tabindex="0" title="Retour à l'accueil" aria-label="Blind Rush, retour à l'accueil"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>BLIND RUSH<span class="disco" aria-hidden="true"></span></div>
@@ -940,9 +985,11 @@ body[data-deco=feat] h1{color:#ffd23f!important}
         <button class="mode big" data-go="cres" style="--ca:#ffd23f;--g1:#ffb31a;--g2:#ff2fb0;--ff:'Archivo Black',sans-serif;--fs:13"><i class="emo" aria-hidden="true">🎚️</i><b>Cres<br>cendo</b><span>2 secondes de son, puis 4, 6… jusqu'à 10. Seul ou à plusieurs.</span><i class="np" aria-hidden="true">👤 1+</i></button>
         <button class="mode big" data-go="frise" style="--ca:#3dff9a;--g1:#12b886;--g2:#1c5f8a;--ff:Anton,sans-serif;--fs:28"><i class="emo" aria-hidden="true">📅</i><b>Frise</b><span>Devine l'année de sortie du son. Seul ou à plusieurs.</span><i class="np" aria-hidden="true">👤 1+</i></button>
       </div>
-      <button class="btn alt lbmenu" data-go="lb">🏆 Classement mondial</button>
-      <button class="btn alt lbmenu shopbtn" id="shopBtn" type="button">🛍️ Boutique</button>
-      <button class="btn ghost joinlink" data-join="1">Un ami t'a donné un code ? Rejoindre sa partie</button>
+      <nav class="qnav" aria-label="Raccourcis">
+        <button class="qn" data-join="1" type="button"><i aria-hidden="true">🔑</i><b>Rejoindre</b><small>avec un code</small></button>
+        <button class="qn" data-go="lb" type="button"><i aria-hidden="true">🏆</i><b>Classement</b><small>mondial</small></button>
+        <button class="qn shopbtn" id="shopBtn" type="button"><i aria-hidden="true">🛍️</i><b>Boutique</b><small id="shopBal">plays</small></button>
+      </nav>
       <p class="dbinfo" id="dbinfo">Chargement de la base de musiques…</p>
     </div>
     <div class="view hide" id="vMulti">
@@ -951,9 +998,9 @@ body[data-deco=feat] h1{color:#ffd23f!important}
         <button class="mode big" data-go="duel" style="--ca:#ff3b30;--g1:#ff3b30;--g2:#2f4bff;--ff:Bungee,sans-serif;--fs:21"><i class="emo" aria-hidden="true">🥊</i><b>Duel</b><span>Le plus rapide et le plus juste gagne. À 2 ou plus, chacun sur son téléphone.</span><i class="np" aria-hidden="true">👤 2+</i></button>
         <button class="mode big m-party" data-go="party" style="--ca:#ff2fb0;--g1:#ff2fb0;--g2:#5b1fd6;--ff:Monoton,sans-serif;--fs:14"><i class="emo" aria-hidden="true">🪩</i><b>Babinski</b><span>Le jeu de soirée : les derniers boivent (ou font un gage). Chacun sur son téléphone.</span><i class="np" aria-hidden="true">👤 2+</i></button>
         <button class="mode big" data-go="feat" style="--ca:#ffd23f;--g1:#ffc531;--g2:#ff4a1c;--ff:'Permanent Marker',cursive;--fs:26"><i class="emo" aria-hidden="true">🎤</i><b>Feat</b><span>Un artiste, et chacun à son tour cite quelqu'un avec qui il a fait un feat. Normal ou patate chaude, sur un seul téléphone.</span><i class="np" aria-hidden="true">👤 2+</i></button>
-        <button class="mode big locked" disabled aria-disabled="true" style="--g1:#4a4a55;--g2:#1c1c22;--ff:Anton,sans-serif;--fs:24"><i class="emo" aria-hidden="true">🏆</i><i class="lock" aria-hidden="true">🔒</i><b>Classé</b><span>Bientôt : parties classées, avec des stickers et badges à gagner.</span><i class="np" aria-hidden="true">Bientôt</i></button>
+        
       </div>
-      <div class="joinbar"><div><b>Un ami a créé une partie ?</b><span>Rejoins-la depuis ton téléphone avec son code.</span></div><button class="btn y" id="joinOpen">Rejoindre une partie</button></div>
+      <div class="joinbar"><div><b>Un ami a déjà créé la partie ?</b><span>Tape son code.</span></div><button class="btn y" id="joinOpen">🔑 Rejoindre</button></div>
     </div>
     <div class="view hide" id="vLb">
       <button class="btn ghost back" data-back="menu">← Retour</button>
@@ -1046,6 +1093,7 @@ body[data-deco=feat] h1{color:#ffd23f!important}
     <div class="row">
       <button class="btn y hide" id="playBtn">▶ Lancer l'extrait</button>
       <button class="btn y hide" id="nextBtn">Manche suivante</button>
+      <button class="btn ghost" id="artBtn">🎤 Artistes</button>
       <button class="btn alt" id="quitBtn">Quitter</button>
     </div>
   </section>
@@ -1057,7 +1105,7 @@ body[data-deco=feat] h1{color:#ffd23f!important}
 
   <section id="lobby" class="hide">
     <p class="kicker" id="lbMode">Partie en ligne</p>
-    <button class="btn ghost sm" id="lbChange">🎵 Changer la playlist, la difficulté ou les manches</button>
+    <button class="btn ghost sm" id="lbChange">🎵 Changer la playlist, les artistes ou la difficulté</button>
     <div class="lbchg hide" id="lbChg"></div>
     <h1>Rejoignez la partie</h1>
     <div class="lbgrid">
@@ -1990,7 +2038,21 @@ $('#validate').addEventListener('click',()=>{
   if(n<need)return showErr(`Ta sélection n'a que ${plural(n,'titre')}. Il en faut au moins ${need} pour ${opt().n} manches : ajoute un ou deux artistes.`);
   hideErr();S.valid=[...S.pick];store.set('valid',S.valid);renderSel();summary();if(W.sub==='pl')setTimeout(wBack,250);
 });
-function playlist(){
+/* ---------- ajouter / retirer des artistes sans recréer la partie (Max, 04/12/2026) ----------
+   Par style ou Ma playlist : ADJ garde les artistes retirés (xa = clés) et ajoutés (aa = numéros), pour cette playlist seulement.
+   « Je choisis mes artistes » : on modifie directement la sélection. */
+const ADJ={key:'',xa:[],xn:{},aa:[]};
+const adjKey=()=>S.mode==='style'?'s:'+S.cat:S.mode==='link'?'l:'+((lkReady()||{}).name||''):'';
+const adjOn=()=>S.mode!=='pick'&&ADJ.key===adjKey()&&(ADJ.xa.length>0||ADJ.aa.length>0);
+function adjust(p){
+  if(!p||!adjOn())return p;const xa=new Set(ADJ.xa),name=p.name+' (perso)';
+  if(p.ids){const ids=p.ids.filter(i=>!xa.has(ARTISTS[i].k));for(const i of ADJ.aa)if(!ids.includes(i))ids.push(i);return {ids,name}}
+  const list=p.list.filter(t=>!xa.has(norm(t.an||t.artist)));
+  for(const i of ADJ.aa){const a=ARTISTS[i];list.push(...a.tracks.slice(0,40).map(t=>Object.assign({},t,{an:a.n})))}
+  return {list,name};
+}
+function playlist(){return adjust(playlist0())}
+function playlist0(){
   if(S.mode==='link'){const L=lkReady();return L?{list:L.tracks,name:L.name}:null}
   if(S.mode==='pick')return S.valid.length?{ids:S.valid,name:S.valid.length<=3?S.valid.map(i=>ARTISTS[i].n).join(', '):`Ta sélection (${S.valid.length} artistes)`}:null;
   const l=PLS.find(p=>p.k===S.cat);if(l)return {list:l.tracks,name:l.n};
@@ -2041,6 +2103,7 @@ function buildRounds(ids,n){
     else{const a0=Math.min(Math.round(N*.12),30),sl=by.slice(a0,a0+Math.min(200,Math.max(25,Math.round(N*.55))));arts=sl.length>=12?sl:by}
     arts=wshuffle(arts,a=>a.w);
   }else if(arts.length>=8){const star=arts.filter(a=>a.w>=8),known=arts.filter(a=>a.w>=4),e=EASY();if(star.length>=(e?12:30))arts=star;else if(known.length>=(e?12:25))arts=known}
+  if(adjOn())for(const i of ADJ.aa){const a=ARTISTS[i];if(a.tracks.length){arts=arts.filter(x=>x!==a);arts.unshift(a)}} /* les artistes ajoutés à la main sortent toujours */
   // Hardcore : pas les 4 plus gros tubes, mais les sons suivants (jusqu'au 30e) des mêmes artistes
   // peu d'artistes (mode artiste) : ses 30 titres les plus écoutés, pour varier sans tomber dans les sons trop niches
   // Hardcore : pas les plus gros tubes, mais les suivants (jusqu'au 20e, ou 45e en mode artiste), pas du trop niche non plus
@@ -2514,20 +2577,20 @@ function renderPads(r){
   if(S.online){
     const hk=S.pl.findIndex(p=>p.net&&p.net.host);
     $('#pads').className='pads party net';
-    const top=hk>=0?`<p class="hostlbl">${esc(S.pl[hk].name)}, à toi de répondre :</p><div class="answers">${r.choices.map((c,i)=>`<button class="ans q${i}" data-pad="${hk}" data-i="${i}" disabled><span class="k">${KQ[i]}</span><span><b>${esc(c.title)}</b><span>${esc(c.artist)}</span></span></button>`).join('')}</div>`
-      :`<div class="ro">${r.choices.map((c,i)=>`<div class="roc q${i}"><span class="k">${KQ[i]}</span><span><b>${esc(c.title)}</b><span>${esc(c.artist)}</span></span></div>`).join('')}</div>`;
+    const top=hk>=0?`<p class="hostlbl">${esc(S.pl[hk].name)}, à toi de répondre :</p><div class="answers">${r.choices.map((c,i)=>`<button class="ans q${i} kh" data-pad="${hk}" data-i="${i}" disabled><span class="k">${KQ[i]}</span><span><b>${esc(c.title)}</b><span>${esc(c.artist)}</span></span></button>`).join('')}</div>`
+      :`<div class="ro">${r.choices.map((c,i)=>`<div class="roc q${i} kh"><span class="k">${KQ[i]}</span><span><b>${esc(c.title)}</b><span>${esc(c.artist)}</span></span></div>`).join('')}</div>`;
     $('#pads').innerHTML=top+`<div class="netdesk">${S.pl.map((p,k)=>p.net.host?'':`<span class="np${p.net.on?'':' off'}${S.tmOn?' t'+p.tm:''}" id="np${k}"><b>${esc(p.name)}</b><i id="ds${k}">${p.net.on?'':'déconnecté'}</i></span>`).join('')}</div>`;
     return;
   }
   if(S.game==='party'){
     $('#pads').className='pads party';
-    $('#pads').innerHTML=`<div class="ro">${r.choices.map((c,i)=>`<div class="roc"><span class="k">${LET[i]}</span><span><b>${esc(c.title)}</b><span>${esc(c.artist)}</span></span></div>`).join('')}</div>`+
+    $('#pads').innerHTML=`<div class="ro">${r.choices.map((c,i)=>`<div class="roc q${i} kh"><span class="k">${LET[i]}</span><span><b>${esc(c.title)}</b><span>${esc(c.artist)}</span></span></div>`).join('')}</div>`+
       `<div class="desks">${S.pl.map((p,k)=>`<div class="desk" data-desk="${k}"><span class="dn">${esc(p.name)}${x2Tag(p)}</span><span class="db">${LET.split('').map((l,i)=>`<button class="ans dk" data-pad="${k}" data-i="${i}" disabled aria-label="${esc(p.name)} répond ${l}">${l}</button>`).join('')}</span><span class="ds" id="ds${k}"></span></div>`).join('')}</div>`;
     return;
   }
   const two=r.pads.length>1;
   $('#pads').className='pads'+(two?' two':'');
-  $('#pads').innerHTML=r.pads.map((p,k)=>`<div class="pad pc${two?k:'x'}">${two?`<h4><span>${esc(S.pl[p].name)}</span><small>${k===0?'touches 1 à 4':'touches 7 8 9 0'}</small></h4>`:''}<div class="answers">${r.choices.map((c,i)=>`<button class="ans" data-pad="${k}" data-i="${i}" disabled><span class="k">${two&&k===1?'7890'[i]:i+1}</span><span><b>${esc(c.title)}</b><span>${esc(c.artist)}</span></span></button>`).join('')}</div></div>`).join('');
+  $('#pads').innerHTML=r.pads.map((p,k)=>`<div class="pad pc${two?k:'x'}">${two?`<h4><span>${esc(S.pl[p].name)}</span><small>${k===0?'touches 1 à 4':'touches 7 8 9 0'}</small></h4>`:''}<div class="answers">${r.choices.map((c,i)=>`<button class="ans q${i} kh" data-pad="${k}" data-i="${i}" disabled><span class="k">${KQ[i]}</span><span><b>${esc(c.title)}</b><span>${esc(c.artist)}</span></span></button>`).join('')}</div></div>`).join('');
 }
 async function loadSrc(url){
   if(window.UNLOCK){await window.UNLOCK;window.UNLOCK=null}
@@ -2879,10 +2942,60 @@ $('#lbCopy').addEventListener('click',async()=>{
 });
 $('#lbCancel').addEventListener('click',()=>{closeNet();show('home')});
 /* salon : changer de playlist, de difficulté ou de manches sans quitter la partie */
+const AS={changed:false};
+function artNow(){ /* les artistes de la playlist en cours : [{key,n,f}] */
+  const p=playlist();if(!p)return [];
+  if(p.ids)return p.ids.map(i=>ARTISTS[i]).filter(a=>a.tracks.length).map(a=>({key:a.k,i:a.i,n:a.n,f:a.f}));
+  const m=new Map();for(const t of p.list){const n=t.an||t.artist,k=norm(n);if(!k)continue;const e=m.get(k)||{key:k,n,f:0};e.f++;m.set(k,e)}return [...m.values()];
+}
+function artRender(){
+  const pick=S.mode==='pick',now=artNow().sort((a,b)=>b.f-a.f),added=new Set(pick?[]:ADJ.aa.filter(()=>adjOn()));
+  const q=norm($('#artQ').value),inK=new Set(now.map(a=>a.key));
+  $('#artInfo').textContent=pick?'Ta sélection d\'artistes.':`Playlist : ${(playlist0()||{}).name||''}. Tes changements comptent pour cette playlist.`;
+  $('#artRes').innerHTML=q?ARTISTS.filter(a=>a.tracks.length&&a.k.includes(q)).sort((a,b)=>(b.k.startsWith(q)-a.k.startsWith(q))||(b.f-a.f)).slice(0,8).map(a=>inK.has(a.k)?`<button class="chip" disabled>✓ ${esc(a.n)}</button>`:`<button class="chip" data-aadd="${a.i}">＋ ${esc(a.n)}</button>`).join('')||'<span class="hint">Aucun artiste trouvé.</span>':'';
+  const MAX=40,list=[...now.filter(a=>added.has(a.i)),...now.filter(a=>!added.has(a.i))].slice(0,MAX);
+  $('#artIn').innerHTML=list.map(a=>`<button class="chip" data-arm="${esc(a.key)}" data-ai="${a.i??''}">${esc(a.n)} ✕</button>`).join('')+(now.length>MAX?`<span class="hint">… et ${now.length-MAX} autres (cherche-les pour les retirer)</span>`:'');
+  const out=pick?[]:adjOn()||ADJ.key===adjKey()?ADJ.xa:[];
+  $('#artOutW').classList.toggle('hide',!out.length);
+  $('#artOut').innerHTML=out.map(k=>`<button class="chip" data-aput="${esc(k)}">↩ ${esc(ADJ.xn[k]||k)}</button>`).join('');
+  /* recherche d'un artiste déjà dans la partie : on peut le retirer directement */
+  if(q){const hit=now.filter(a=>a.key.includes(q)&&!list.includes(a)).slice(0,6);if(hit.length)$('#artIn').insertAdjacentHTML('afterbegin',hit.map(a=>`<button class="chip" data-arm="${esc(a.key)}" data-ai="${a.i??''}">${esc(a.n)} ✕</button>`).join(''))}
+}
+function artOpen(){AS.changed=false;$('#artQ').value='';$('#artSheet').classList.remove('hide');document.body.classList.add('asopen');artRender()}
+function artClose(){$('#artSheet').classList.add('hide');document.body.classList.remove('asopen');if(AS.changed)artApply()}
+function artTouch(){AS.changed=true;summary();if(!$('#lobby').classList.contains('hide'))lbModeText();artRender()}
+function artAdj(){const k=adjKey();if(ADJ.key!==k){ADJ.key=k;ADJ.xa=[];ADJ.xn={};ADJ.aa=[]}}
+$('#artSheet').addEventListener('click',e=>{
+  if(e.target.id==='artSheet'||e.target.id==='artDone')return artClose();
+  const ad=e.target.closest('[data-aadd]'),rm=e.target.closest('[data-arm]'),put=e.target.closest('[data-aput]');
+  if(ad){const i=+ad.dataset.aadd;if(S.mode==='pick'){if(!S.valid.includes(i)){S.valid=[...S.valid,i];S.pick=[...new Set([...S.pick,i])];store.set('valid',S.valid);store.set('pick',S.pick)}}
+    else{artAdj();const k=ARTISTS[i].k;ADJ.xa=ADJ.xa.filter(x=>x!==k);if(!ADJ.aa.includes(i))ADJ.aa.push(i)}
+    $('#artQ').value='';return artTouch()}
+  if(rm){const k=rm.dataset.arm,i=rm.dataset.ai===''?-1:+rm.dataset.ai;
+    if(artNow().length<=1)return;
+    if(S.mode==='pick'){S.valid=S.valid.filter(x=>ARTISTS[x].k!==k);S.pick=S.pick.filter(x=>ARTISTS[x].k!==k);store.set('valid',S.valid);store.set('pick',S.pick)}
+    else{artAdj();if(i>=0&&ADJ.aa.includes(i))ADJ.aa=ADJ.aa.filter(x=>x!==i);else if(!ADJ.xa.includes(k)){ADJ.xa.push(k);ADJ.xn[k]=rm.textContent.replace(/ ✕$/,'')}}
+    return artTouch()}
+  if(put){artAdj();ADJ.xa=ADJ.xa.filter(x=>x!==put.dataset.aput);return artTouch()}
+});
+$('#artQ').addEventListener('input',artRender);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#artSheet').classList.contains('hide'))artClose()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-artopen]'))artOpen()});
+$('#artBtn').addEventListener('click',artOpen);
+/* en pleine partie : les manches qui restent sont refaites avec les nouveaux artistes (celles déjà jouées ne changent pas) */
+function artApply(){
+  if($('#game').classList.contains('hide')||!S.rounds.length)return;
+  const p=playlist(),left=S.n-S.i-1;if(!p||left<1)return;
+  const keep=GSH,b=p.list?buildList(p.list,left):buildRounds(p.ids,left);for(const x of keep)GSH.add(x);
+  if(b.rounds.length<left){$('#status').innerHTML='Pas assez de sons avec ces artistes.<small>Les prochaines manches restent comme avant.</small>';return}
+  if(S.frise)(async()=>{for(const r of b.rounds)await yearOf(r.ans)})();
+  S.rounds=S.rounds.slice(0,S.i+1).concat(b.rounds);S.pool=b.pool;histAdd(b.rounds);S.name=p.name+(S.frise?' (Frise)':'');
+  const st=document.createElement('div');st.className='cotoast';st.setAttribute('role','status');st.innerHTML='🎤 <small>Artistes changés : ça compte dès la prochaine manche.</small>';document.body.appendChild(st);setTimeout(()=>st.remove(),3200);
+}
 function lbModeText(){const p=playlist();$('#lbMode').textContent=`${GAMES[S.game].n} en ligne · ${p?p.name:''} · ${DIFF[S.diff].n}${frise()?' · Frise':''}${cresOn()?' · Crescendo':''} · ${opt().n} manches`}
 function renderLbChg(){
   const chip=(k,n,e)=>{const t=THEMES[k]||THEMES.mix;return `<button class="chip" data-lc="${k}" style="--ca:${t.acc};--cb2:${t.acc2}" aria-pressed="${S.mode!=='pick'&&S.cat===k}">${e?e+' ':''}${esc(n)}</button>`};
-  $('#lbChg').innerHTML=`<h3 class="plh">Playlists à thème</h3><div class="chips">${PLS.map(p=>reco(p.k,chip(p.k,p.n,p.e))).join('')}</div><h3 class="plh">Styles</h3><div class="chips">${CATS.map(([k,n])=>chip(k,n)).join('')}</div>`+
+  $('#lbChg').innerHTML=`<button class="btn y sm" data-artopen="1">🎤 Ajouter ou retirer des artistes</button><h3 class="plh">Playlists à thème</h3><div class="chips">${PLS.map(p=>reco(p.k,chip(p.k,p.n,p.e))).join('')}</div><h3 class="plh">Styles</h3><div class="chips">${CATS.map(([k,n])=>chip(k,n)).join('')}</div>`+
     `<div class="prow"><span class="lbl">Difficulté</span>${segHtml('ld',Object.keys(DIFF),S.diff,Object.values(DIFF).map(d=>d.n))}</div><div class="prow"><span class="lbl">Manches</span>${segHtml('ln',ROUNDS_OPT[S.game],opt().n)}</div>`;
 }
 $('#lbChange').addEventListener('click',()=>{const el=$('#lbChg');if(el.classList.toggle('hide'))return;renderLbChg()});
@@ -3180,6 +3293,20 @@ $('#home').addEventListener('click',e=>{
   if(e.target.closest('[data-join]'))$('#joinOpen').click();
 });
 view('menu');window.brView=view;
+/* bouton « retour » du téléphone (ou du navigateur) : revient à l'écran d'avant dans l'appli au lieu de quitter le site (Max, 04/12/2026) */
+{const inApp=()=>history.state&&history.state.br;
+ const mark=()=>{if(!inApp())try{history.pushState({br:1},'')}catch(e){}};
+ const v0=view;view=function(v){v0(v);if(v==='menu'){if(inApp())try{history.back()}catch(e){}}else mark()};window.brView=view;
+ const w0=wShow;wShow=function(i){w0(i);if(typeof i==='string')mark()};
+ addEventListener('popstate',()=>{if(inApp())return;
+   const sheet=$('#artSheet');if(sheet&&!sheet.classList.contains('hide')){artClose();return mark()}
+   if($('#home').classList.contains('hide'))return mark(); /* pendant une partie : on ne quitte pas par erreur */
+   const cur=document.body.dataset.view;
+   if(cur==='setup'&&W.sub){wBack();return mark()}
+   if(!cur||cur==='menu')return;
+   const b=document.querySelector(`#home .view:not(.hide) [data-back]`),to=(b&&b.dataset.back)||'menu';
+   v0(to);if(to!=='menu')mark();
+ });}
 /* ---------- page Mon compte (facultatif) ---------- */
 const AV={tab:'new',from:'menu',busy:false};
 function accBtn(){const a=ACC.me(),b=$('#accBtn');b.classList.toggle('on',!!a);b.querySelector('span').textContent=a?a.p:'Se connecter';
@@ -3944,6 +4071,31 @@ body.noel:not(.stk0) #vMenu .menuh{padding-right:96px}
 .chest .chi{font-size:40px}.chest b{display:block;font:var(--fdw) 24px/1 var(--fd);text-transform:uppercase;color:#fff}.chest small{color:#d8cfd4}
 .chest .sbuy{margin:0;padding:10px 14px}
 .sgot{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#3dff9a;color:#062;font-weight:600}
+/* animations de la boutique : petites et discrètes (Max, 04/12/2026), elles ne cachent plus les menus ni les réponses */
+.cosfx{inset:auto;width:var(--B);height:var(--B);transform:translate(-50%,-50%);overflow:visible}
+.cosfx .vin{left:0;top:0;width:100%;margin:0;box-shadow:0 0 0 2px #333,0 8px 24px #0008}
+.cosfx .scr{top:-18%;font-size:clamp(16px,5vw,24px);text-shadow:2px 2px 0 #000}
+.cosfx .gd{top:-8%;animation-name:cfFallS}
+@keyframes cfFallS{0%{opacity:0;transform:translateY(0) rotate(0)}15%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateY(calc(var(--B)*1.05)) rotate(300deg)}}
+.cosfx .ball{top:-12%;width:42%;margin-left:-21%;animation-name:cfBallS}
+@keyframes cfBallS{0%{opacity:0;transform:translateY(0)}30%,80%{opacity:1;transform:translateY(calc(var(--B)*.2)) rotate(60deg)}100%{opacity:0;transform:translateY(calc(var(--B)*.2)) rotate(120deg)}}
+.cosfx .rays{inset:-12%;border-radius:50%}
+.cosfx .ring{width:100%;height:100%;left:0;top:0;margin:0;border-width:3px;animation-name:cfRingS}
+@keyframes cfRingS{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(1.3)}}
+.cosfx .eqb{top:auto;height:55%;gap:3px;padding:0 6%}
+.cosvic{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,340px);min-height:0;padding:22px 18px 20px;gap:6px;border-radius:22px;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 20px 50px rgba(0,0,0,.6)}
+.cosvic .big{font-size:clamp(34px,10vw,56px)}
+.cosvic .who{font-size:12px}
+.cosvic.v-or .disc{width:84px}
+.cosvic.v-sapin .tree{font-size:54px}
+.cosvic.v-gg .big{padding:4px 18px;box-shadow:6px 6px 0 #111}
+.cosvic.v-gg .who{margin-top:12px}
+.cosent{inset:auto;left:50%;top:12px;transform:translateX(-50%);width:min(92vw,380px);flex-direction:row;justify-content:flex-start;text-align:left;gap:12px;padding:10px 16px;border-radius:16px;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 12px 30px rgba(0,0,0,.55);animation-duration:2s}
+.cosent b{font-size:clamp(20px,6vw,28px)}
+.cosent small{font-size:12px;rotate:0deg}
+.cosent .cv{width:42px;box-shadow:0 0 0 2px #fff;rotate:0deg}
+.cosent.e-::before{width:120px;height:100%;top:0}
+.cosent.e-scratch::before{width:110px;left:-30px}
 @media(prefers-reduced-motion:reduce){.cosfx,#nsnow{display:none}}
 </style>
 <script>
@@ -3971,33 +4123,37 @@ window.COS=(()=>{
   function ok(k){
     k=k==null?get('fx'):k;if(!k||calm())return;
     const el=document.createElement('div');el.className='cosfx';el.setAttribute('aria-hidden','true');let h='';
+    /* petit et discret (Max, 04/12/2026) : l'effet reste autour du disque, il ne couvre plus l'écran */
+    {const d=[...document.querySelectorAll('.deck')].map(x=>x.getBoundingClientRect()).find(r=>r.width>0&&r.bottom>0&&r.top<innerHeight);
+     const B=Math.round(Math.max(150,Math.min(240,d?d.width*1.3:innerWidth*.5)));
+     el.style.cssText=`--B:${B}px;left:${d?d.left+d.width/2:innerWidth/2}px;top:${d?d.top+d.height/2:innerHeight*.38}px`}
     if(k==='vinyle')h='<div class="vin"></div><span class="scr">SCRATCH!</span>';
-    if(k==='or')for(let i=0;i<18;i++)h+=`<i class="gd" style="left:${R(-4,96)}%;--s:${R(28,62)|0}px;--d:${R(1,1.6).toFixed(2)}s;--w:${R(0,.45).toFixed(2)}s"></i>`;
+    if(k==='or')for(let i=0;i<9;i++)h+=`<i class="gd" style="left:${R(0,88)}%;--s:${R(14,26)|0}px;--d:${R(1,1.6).toFixed(2)}s;--w:${R(0,.45).toFixed(2)}s"></i>`;
     if(k==='disco')h='<div class="rays"></div><div class="ball"></div>';
     if(k==='onde')h=['#27e0ff','var(--acc,#ff3d12)','#a03cff','var(--acc2,#ff3ad6)'].map((c,i)=>`<i class="ring" style="--c:${c};--w:${i*.16}s"></i>`).join('');
-    if(k==='eq'){h='<div class="eqb">';for(let i=0;i<14;i++)h+=`<i style="--h:${R(.35,1).toFixed(2)};--w:${(i%7)*.03}s"></i>`;h+='</div>'}
-    if(k==='neige')for(let i=0;i<40;i++){const z=R(6,16)|0;h+=`<i class="gd sn" style="left:${R(-4,100)}%;--s:${z}px;--d:${R(1.1,1.8).toFixed(2)}s;--w:${R(0,.5).toFixed(2)}s"></i>`}
-    if(k==='notes'){const N='♪♫♩♬✦',C=['#ff5fb8','#ffe14d','#27e0ff','#fff','#3dff9a'];for(let i=0;i<18;i++){const a=i/18*6.283+R(-.2,.2),d=R(25,48);h+=`<i class="nt" style="--s:${R(22,48)|0}px;--c:${C[i%5]};--x:${(Math.cos(a)*d).toFixed(1)}vmin;--y:${(Math.sin(a)*d).toFixed(1)}vmin;--r:${R(-60,60)|0}deg">${N[i%5]}</i>`}}
-    el.innerHTML=h;document.body.appendChild(el);setTimeout(()=>el.remove(),2200);
+    if(k==='eq'){h='<div class="eqb">';for(let i=0;i<9;i++)h+=`<i style="--h:${R(.35,1).toFixed(2)};--w:${(i%7)*.03}s"></i>`;h+='</div>'}
+    if(k==='neige')for(let i=0;i<16;i++){const z=R(4,9)|0;h+=`<i class="gd sn" style="left:${R(0,96)}%;--s:${z}px;--d:${R(1.1,1.8).toFixed(2)}s;--w:${R(0,.5).toFixed(2)}s"></i>`}
+    if(k==='notes'){const N='♪♫♩♬✦',C=['#ff5fb8','#ffe14d','#27e0ff','#fff','#3dff9a'];for(let i=0;i<10;i++){const a=i/10*6.283+R(-.2,.2),d=R(.42,.62);h+=`<i class="nt" style="--s:${R(14,24)|0}px;--c:${C[i%5]};--x:calc(var(--B)*${(Math.cos(a)*d).toFixed(2)});--y:calc(var(--B)*${(Math.sin(a)*d).toFixed(2)});--r:${R(-60,60)|0}deg">${N[i%5]}</i>`}}
+    el.innerHTML=h;document.body.appendChild(el);setTimeout(()=>el.remove(),1700);
   }
   function victory(name,sub,k){
     k=k==null?get('vi'):k;document.querySelectorAll('.cosvic').forEach(x=>x.remove());
     const el=document.createElement('div');el.className='cosvic v-'+(k||'');el.setAttribute('role','status');let h='';
-    if(!k){const C=['#ff3ad6','#ffd23f','#27e0ff','#3dff9a','#fff','#ff3d12'];for(let i=0;i<40;i++)h+=`<i class="cf" style="left:${R(0,100)}%;--c:${C[i%6]};--d:${R(1.8,3.2).toFixed(2)}s;--w:${R(0,1.2).toFixed(2)}s;rotate:${R(0,180)|0}deg"></i>`;h+=`<div class="big">Victoire</div>`}
+    if(!k){const C=['#ff3ad6','#ffd23f','#27e0ff','#3dff9a','#fff','#ff3d12'];for(let i=0;i<16;i++)h+=`<i class="cf" style="left:${R(0,100)}%;--c:${C[i%6]};--d:${R(1.8,3.2).toFixed(2)}s;--w:${R(0,1.2).toFixed(2)}s;rotate:${R(0,180)|0}deg"></i>`;h+=`<div class="big">Victoire</div>`}
     if(k==='or')h=`<div class="disc"></div><div class="big">Disque d'or</div>`;
     if(k==='gg')h=`<div class="big">GG</div>`;
-    if(k==='sapin'){for(let i=0;i<40;i++)h+=`<i class="cf sn" style="left:${R(0,100)}%;--c:#fff;--d:${R(2,3.6).toFixed(2)}s;--w:${R(0,1.2).toFixed(2)}s"></i>`;h+=`<div class="tree">🎄</div><div class="big">Ho ho ho</div>`}
-    h+=`<p class="who">${esc(name)}${sub?' · '+esc(sub):''}</p><p class="tap">Touche pour continuer</p>`;
+    if(k==='sapin'){for(let i=0;i<16;i++)h+=`<i class="cf sn" style="left:${R(0,100)}%;--c:#fff;--d:${R(2,3.6).toFixed(2)}s;--w:${R(0,1.2).toFixed(2)}s"></i>`;h+=`<div class="tree">🎄</div><div class="big">Ho ho ho</div>`}
+    h+=`<p class="who">${esc(name)}${sub?' · '+esc(sub):''}</p>`;
     el.innerHTML=h;document.body.appendChild(el);
     const close=()=>{if(!el.isConnected)return;el.classList.add('out');setTimeout(()=>el.remove(),360)};
-    el.addEventListener('click',close);setTimeout(close,4200);
+    el.addEventListener('click',close);setTimeout(close,3000);
   }
   const Q=[];let busy=false;
   function entrance(name,k,cv){Q.push([name,k||'',cv]);if(!busy)nextEnt()}
   function nextEnt(){const x=Q.shift();if(!x){busy=false;return}busy=true;
     const el=document.createElement('div');el.className='cosent e-'+x[1];el.setAttribute('aria-hidden','true');
     const u=cvUrl(x[2]);el.innerHTML=`${u?`<span class="cv" style="background-image:url('${u}')"></span>`:''}<b>${esc(x[0])}</b><small>entre en scène</small>`;
-    document.body.appendChild(el);setTimeout(()=>{el.remove();nextEnt()},calm()?900:2400)}
+    document.body.appendChild(el);setTimeout(()=>{el.remove();nextEnt()},calm()?900:2000)}
   /* pochettes proposées : celles des stickers (artistes et playlists) */
   function covers(){const D=window.STK&&STK.D||{},seen=new Set();return Object.keys(D).filter(id=>D[id]&&/^[0-9a-f]{32}$/.test(D[id].cv||'')&&!seen.has(D[id].cv)&&seen.add(D[id].cv)).map(id=>({id,cv:D[id].cv,n:String(STK.name?STK.name(id):id).split(' · ')[0]}))}
   const mine=()=>({fx:get('fx'),vi:get('vi'),en:get('en'),cv:get('cv')});
@@ -4042,8 +4198,9 @@ window.COS=(()=>{
     const b=e.target.closest('[data-shbuy]');if(b){const it=item(b.dataset.shbuy);if(it&&balance()<it.p){b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);return}buy(b.dataset.shbuy);return}
     const q=e.target.closest('[data-sheq]');if(q){const it=item(q.dataset.sheq);if(!it)return;ACC.display(d=>{d[it.k]=it.k==='cv'&&d.cv===it.v?'':it.v});render();return}
     if(e.target.closest('#shopAcc')){document.getElementById('accBtn').click()}});
-  if(window.ACC)ACC.on(()=>{render();const s=document.getElementById('shopBtn');if(s){const a=me();s.innerHTML=`🛍️ Boutique${a?' '+coin(balance(a)):''}`}});
-  setTimeout(()=>{const s=document.getElementById('shopBtn'),a=me();if(s&&a)s.innerHTML=`🛍️ Boutique ${coin(balance(a))}`},0);
+  const bal=()=>{const s=document.getElementById('shopBal');if(s){const a=me();s.innerHTML=a?coin(balance(a)):'plays'}};
+  if(window.ACC)ACC.on(()=>{render();bal()});
+  setTimeout(bal,0);
   return {FX,VI,EN,LIST,get,has,ok,victory,entrance,covers,cvUrl,mine,clean,earn,dev,balance,toast,coin,open,render};
 })();
 /* mode Noël : tout le mois de décembre (?noel=1 pour le forcer, ?noel=0 pour l'enlever) */
