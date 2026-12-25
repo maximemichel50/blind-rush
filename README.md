@@ -21,6 +21,7 @@ La difficulté par défaut est Moyen. À partir de Moyen, les 4 réponses sont d
 - **Solo** : 5 à 20 manches contre le chrono, record par difficulté et par nombre de manches.
 - **Crescendo** et **Frise** sont des modes à part (cartes de l'accueil), seul ou à plusieurs en ligne (`MODEX`, écran `vWho`). En ligne, Crescendo suit une seule frise de temps pour tous : 2 s de son, 3 s de pause, 4 s, etc. (`cresTickNet`, `cresStepAt`), une réponse par joueur.
 - **Crescendo** seul : 2 s de musique ; pas trouvé ou mauvaise réponse (elle se grise), le son repart pour 4 s, puis 6, 8, 10 s. Points : 1000 / 800 / 600 / 400 / 250 × difficulté (`CRES`, `cresTick()`, `cresMore()`). Classement à part (`-c`).
+- **Même chance pour chaque artiste** : `fairPick()` choisit d'abord l'artiste (à égalité, sans poids de notoriété, de nationalité ou de nombre de titres), puis un de ses titres. Avec « Je choisis mes artistes » et une playlist Deezer, tous les artistes jouent ; par style ou par thème, la difficulté choisit lesquels peuvent tomber, puis ils sont à égalité. Un son en panne est remplacé par un autre du même artiste (`altFor()`).
 - **Quels artistes selon la difficulté** : nombre de fans Deezer (clé `f` de db.json, en milliers, ajoutée par `tools/fans.py` et par `empaqueter_base.py`). Facile et Moyen : les artistes les plus populaires du style ; Difficile et Hardcore : les suivants, moins connus.
 - **Quels sons selon la difficulté** : d'après la place du son dans le classement Deezer de son artiste (`t.rk`, `rkOf()`, `BAND`). Facile et Moyen : ses sons les plus écoutés ; Difficile et Hardcore : du 5e au 30e environ. Les playlists à thème suivent la même règle quand leurs artistes sont dans la base. Les mauvaises réponses ne reviennent jamais deux fois dans une partie (`GSH`, `fresh2()`).
 - **Séries** (Solo et Duel) : 3 bonnes réponses d'affilée = points ×2, 5 d'affilée = ×3, une erreur remet à zéro (`MULT`).
@@ -72,7 +73,7 @@ Barres orange du logo dans le halo du menu (choix de Max). `apple-touch-icon.png
 
 ## Ajouter des artistes ou un style
 
-1. Ajouter les noms dans `tools/styles_artistes.py`, de préférence dans `AJOUTS` (et un thème dans `THEMES` si nouveau style). Les artistes choisis à la main sortent 8 fois plus souvent que les artistes ajoutés automatiquement, et les décennies ne contiennent que des artistes choisis à la main.
+1. Ajouter les noms dans `tools/styles_artistes.py`, de préférence dans `AJOUTS` (et un thème dans `THEMES` si nouveau style). Les décennies ne contiennent que des artistes choisis à la main.
 2. Depuis `tools/` : `python3 construire_base.py`, puis `python3 agrandir_base.py`, puis `python3 empaqueter_base.py` → régénère `db.json` (30 titres par artiste, sans les versions « feat. », live ou remix). Entre les deux, `python3 discographies.py` complète jusqu'à 150 titres (albums, singles, EP) pour tout le rap FR choisi à la main et les artistes de plus de 3 millions de fans. Ou bien sur GitHub : Actions → publier → Run workflow en cochant « reconstruire », ou un commit dont le message contient `[reconstruire]`. Si Deezer répond mal, la base n'est pas remplacée.
 
 ## Règles de travail à deux

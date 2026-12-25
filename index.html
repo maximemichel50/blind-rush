@@ -2069,16 +2069,21 @@ function showErr(m){const e=$('#err');e.textContent=m;e.classList.remove('hide')
 function hideErr(){$('#err').classList.add('hide')}
 
 /* ---------- tirage des manches (hors ligne, depuis la base) ---------- */
-/* tirage pondéré : les artistes connus (choisis à la main) sortent bien plus souvent que les autres */
-const wshuffle=(a,w)=>a.map(x=>[Math.random()**(1/w(x)),x]).sort((p,q)=>q[0]-p[0]).map(p=>p[1]);
+/* règle de Max (25/12/2026) : tous les artistes ont la même chance de tomber, dans tous les modes.
+   Aucun poids selon la notoriété, la nationalité, le style ou le nombre de titres. */
+/* clé d'un son pour l'égalité : son artiste, ou son œuvre dans les playlists « œuvres » */
+const akey=t=>t.w?'w'+wkey(t.w):t.ai>=0?ARTISTS[t.ai].k:norm(t.an||t.artist);
+const byArt=l=>{const m=new Map();for(const t of l){const k=akey(t);m.has(k)?m.get(k).push(t):m.set(k,[t])}return m};
+/* des sons au hasard, mais un par artiste à chaque tour : un artiste qui a 100 titres ne passe pas avant celui qui en a 3 */
+const fairMix=l=>{const gs=shuffle([...byArt(l).values()].map(shuffle)),out=[];for(let i=0;out.length<l.length;i++)for(const g of gs)if(i<g.length)out.push(g[i]);return out};
 /* sons déjà tombés dans les dernières parties (gardés sur l'appareil) : on évite de les reposer tout de suite */
 const HIST=new Set(store.get('hist',[]));
 /* artistes et mauvaises réponses des dernières parties : on les évite aussi, pour que chaque partie soit différente */
 const HART=new Set(store.get('hart',[])),HDEC=new Set(store.get('hdec',[]));
-const keepLast=(set,add,max,k)=>{const h=[...set,...add].slice(-max);set.clear();h.forEach(x=>set.add(x));store.set(k,h)};
+const keepLast=(set,add,max,k)=>{const h=[...new Set([...set,...add].reverse())].slice(0,max).reverse(); /* un élément rejoué redevient le plus récent */ set.clear();h.forEach(x=>set.add(x));store.set(k,h)};
 function histAdd(rounds){
   keepLast(HIST,rounds.flatMap(r=>[r.ans.id,r.ans.b].filter(x=>x!=null)),1500,'hist');
-  keepLast(HART,rounds.map(r=>r.ans.ai>=0?ARTISTS[r.ans.ai].k:norm(r.ans.artist)),40,'hart');
+  keepLast(HART,rounds.map(r=>akey(r.ans)),600,'hart');
   keepLast(HDEC,rounds.flatMap(r=>r.choices.filter(c=>c!==RA(r)).map(c=>c.id)),300,'hdec');
 }
 const freshFirst=a=>[...a.filter(t=>!HDEC.has(t.id)),...a.filter(t=>HDEC.has(t.id))];
@@ -2087,72 +2092,65 @@ const freshFirst=a=>[...a.filter(t=>!HDEC.has(t.id)),...a.filter(t=>HDEC.has(t.i
 const seen=t=>HIST.has(t.id)||(t.b!=null&&HIST.has(t.b));
 /* le moins récemment joué d'abord (jamais joué = tout devant) */
 const HPOS=()=>{const m=new Map();[...HIST].forEach((x,i)=>m.set(x,i));return t=>Math.max(m.has(t.id)?m.get(t.id):-1,t.b!=null&&m.has(t.b)?m.get(t.b):-1)};
-function spread(list){const rest=shuffle(list),na=new Set(rest.map(t=>norm(t.artist))).size,max=na<=3?2:1,out=[];
-  while(rest.length){const k=out.length;let run=0;const last=k?norm(out[k-1].artist):'';for(let j=k-1;j>=0&&norm(out[j].artist)===last;j--)run++;
-    let i=run>=max?rest.findIndex(t=>norm(t.artist)!==last):0;if(i<0)i=0;out.push(rest.splice(i,1)[0])}return out}
-const TOPN=3; /* les manches viennent des 3 plus gros tubes de chaque artiste ; le reste sert aux mauvaises réponses */
+function spread(list){const rest=shuffle(list),na=new Set(rest.map(akey)).size,max=na<=3?2:1,out=[];
+  while(rest.length){const k=out.length;let run=0;const last=k?akey(out[k-1]):'';for(let j=k-1;j>=0&&akey(out[j])===last;j--)run++;
+    let i=run>=max?rest.findIndex(t=>akey(t)!==last):0;if(i<0)i=0;out.push(rest.splice(i,1)[0])}return out}
+/* tirage à égalité : à chaque tour, chaque artiste passe une fois, dans un ordre au hasard. S'il n'y a pas assez de manches
+   pour tous, ceux tombés dernièrement attendent leur tour. On choisit d'abord l'artiste, ensuite seulement son titre :
+   jamais joué si possible (lv : ses titres, du plus adapté à la difficulté au plus large), sinon le plus ancien. */
+function fairPick(gs,n){
+  const used=new Set(),out=[],pos=HPOS(),K=gs.length,free=t=>!used.has(t.id)&&!used.has(t.b);
+  const last=[...HART].filter((ks=>k=>ks.has(k))(new Set(gs.map(g=>g.k)))),R=Math.max(Math.floor(K/3),K-2*n),recent=new Set(R?last.slice(-R):[]);
+  const next=g=>{
+    for(const l of g.lv){const c=l.filter(t=>free(t)&&!seen(t));if(c.length)return c[Math.random()*c.length|0]}
+    for(const l of [...g.lv].reverse().concat([g.all])){const c=shuffle(l.filter(free)).sort((a,b)=>pos(a)-pos(b));if(c.length)return c[0]}
+  };
+  let live=gs;
+  while(out.length<n&&live.length){
+    const o=shuffle(live),ok=[];
+    for(const g of [...o.filter(g=>!recent.has(g.k)),...o.filter(g=>recent.has(g.k))]){if(out.length>=n)break;const t=next(g);if(t){used.add(t.id);used.add(t.b);out.push(t);ok.push(g)}}
+    live=ok;
+  }
+  return out;
+}
 function buildRounds(ids,n){
-  // les artistes les plus connus sortent beaucoup plus souvent (poids au carré)
-  let arts=wshuffle(ids.map(i=>ARTISTS[i]).filter(a=>a.tracks.length),a=>a.w*a.w);
-  // par style : seulement les artistes connus s'il y en a assez
-  if(arts.length>=8&&FANS.length){
-    /* d'après le nombre de fans Deezer : Facile et Moyen = les artistes les plus populaires du style ; Difficile et Hardcore = les moins connus (sans les inconnus) */
+  let arts=[...new Set(ids)].map(i=>ARTISTS[i]).filter(a=>a.tracks.length);
+  /* « Je choisis mes artistes » : tous ceux choisis jouent, sans aucun tri. Par style : la difficulté choisit quels artistes
+     peuvent tomber (nombre de fans Deezer), puis ils ont tous la même chance. */
+  if(S.mode!=='pick'&&arts.length>=8&&FANS.length){
+    /* Facile et Moyen = les artistes les plus populaires du style ; Difficile et Hardcore = les moins connus (sans les inconnus) */
     const by=[...arts].sort((a,b)=>b.f-a.f),N=by.length;
     if(S.diff==='facile')arts=by.slice(0,Math.min(40,Math.max(12,Math.round(N*.2))));
     else if(S.diff==='moyen')arts=by.slice(0,Math.min(60,Math.max(15,Math.round(N*.3))));
     else{const a0=Math.min(Math.round(N*.12),30),sl=by.slice(a0,a0+Math.min(200,Math.max(25,Math.round(N*.55))));arts=sl.length>=12?sl:by}
-    arts=wshuffle(arts,a=>a.w);
-  }else if(arts.length>=8){const star=arts.filter(a=>a.w>=8),known=arts.filter(a=>a.w>=4),e=EASY();if(star.length>=(e?12:30))arts=star;else if(known.length>=(e?12:25))arts=known}
-  if(adjOn())for(const i of ADJ.aa){const a=ARTISTS[i];if(a.tracks.length){arts=arts.filter(x=>x!==a);arts.unshift(a)}} /* les artistes ajoutés à la main sortent toujours */
-  // Hardcore : pas les 4 plus gros tubes, mais les sons suivants (jusqu'au 30e) des mêmes artistes
-  // peu d'artistes (mode artiste) : ses 30 titres les plus écoutés, pour varier sans tomber dans les sons trop niches
-  // Hardcore : pas les plus gros tubes, mais les suivants (jusqu'au 20e, ou 45e en mode artiste), pas du trop niche non plus
-  // Facile et Moyen : seulement les plus gros tubes (les 2 premiers, ou les 12 premiers en mode artiste)
+  }else if(S.mode!=='pick'&&arts.length>=8){const star=arts.filter(a=>a.w>=8),known=arts.filter(a=>a.w>=4),e=EASY();if(star.length>=(e?12:30))arts=star;else if(known.length>=(e?12:25))arts=known}
+  if(adjOn())for(const i of ADJ.aa){const a=ARTISTS[i];if(a.tracks.length&&!arts.includes(a))arts.push(a)} /* un artiste ajouté à la main joue à toutes les difficultés, avec la même chance que les autres */
+  // titres selon la difficulté (BAND) ; quand un artiste a déjà tout joué, on élargit pour lui seul, sans le faire tomber moins souvent
   const few=arts.length<8,easy=EASY(),B=BAND[S.diff]||BAND.moyen,[lo,hi]=few?B.slice(2):B.slice(0,2);GSH=new Set();
-  let groups=arts.map(a=>{const T=a.tracks,g=T.slice(lo,hi);return g.length?g:T.slice(0,hi)});
-  const pool=arts.flatMap(a=>a.tracks);
-  const pickPass=(fresh,cap,newArt)=>{const answers=[],used=new Set(),per=new Map();
-    const queues=groups.map((g,j)=>newArt&&HART.has(arts[j].k)?[]:shuffle(g.slice(0,cap)));
-    if(!fresh){const pos=HPOS();queues.forEach(q=>q.sort((a,b)=>pos(a)-pos(b)))} /* plus rien de neuf : les sons joués il y a le plus longtemps */
-    const take=q=>{while(q.length){const t=q.shift();if(used.has(t.id)||used.has(t.b)||(fresh&&seen(t)))continue;used.add(t.id);used.add(t.b);answers.push(t);return}};
-    if(few){ /* peu d'artistes : chaque manche, un artiste tiré au hasard (pas A, B, A, B) */
-      while(answers.length<n){const live=queues.filter(q=>q.length);if(!live.length)break;take(live[Math.random()*live.length|0])}
-    }else while(answers.length<n&&queues.some(q=>q.length)){for(const q of queues){if(answers.length>=n)break;take(q)}}
-    return answers};
-  const band=f=>{groups=arts.map(a=>{const T=a.tracks,g=T.slice(lo,f>=99?T.length:hi*f);return g.length?g:T.slice(0,f>=99?T.length:hi*f)})};
-  let answers=few?[]:pickPass(true,1e9,true);
-  /* des sons pas encore tombés aux parties d'avant : d'abord parmi les tubes, puis on élargit petit à petit à toute la discographie */
-  for(const f of few?(easy?[1,2,3,5]:[1,2,3,5,99]):[1,2,3]){if(answers.length>=n)break;band(f);answers=pickPass(true,1e9,false)}
-  /* tout a déjà été joué : on reprend ceux joués il y a le plus longtemps */
-  if(answers.length<n){band(few?(easy?5:99):1);answers=pickPass(false,1e9)}
-  if(answers.length<n){groups=arts.map(a=>a.tracks);answers=pickPass(false,1e9)}
-  answers=spread(answers);
+  const gs=arts.map(a=>({k:a.k,all:a.tracks,lv:(few||S.mode==='pick'?(easy?[1,2,3,5]:[1,2,3,5,99]):[1,2,3]).map(f=>a.tracks.slice(lo,hi*f))}));
+  const pool=arts.flatMap(a=>a.tracks),answers=spread(fairPick(gs,n));
   return {pool,rounds:answers.map(ans=>({ans,choices:makeChoices(ans,pool)}))};
 }
-/* playlist à thème : les manches et les mauvaises réponses viennent de la playlist ; 2 sons maximum par artiste et par partie */
+/* playlist à thème ou playlist Deezer : les manches et les mauvaises réponses viennent de la playlist */
 function buildList(list,n){
-  const pass=(src,fresh,cap,newArt)=>{const answers=[],used=new Set(),per=new Map();
-    const ord=fresh?shuffle(src):(p=>shuffle(src).sort((x,y)=>p(x)-p(y)))(HPOS());
-    for(const t of ord){if(answers.length>=n)break;const a=norm(t.artist);if(used.has(t.id)||used.has(t.b)||(fresh&&seen(t))||(newArt&&HART.has(a))||(per.get(a)||0)>=cap)continue;used.add(t.id);used.add(t.b);per.set(a,(per.get(a)||0)+1);answers.push(t)}
-    return answers};
-  // d'abord les sons d'artistes connus (si la playlist en a assez) ; en Facile et Moyen, d'abord les plus grandes stars
   GSH=new Set();
-  const wOf=t=>(ARTIDX.get(norm(t.an))||{}).w||0,fOf=t=>(ARTIDX.get(norm(t.an))||{}).f??-1,known=list.filter(t=>wOf(t)>=4),star=FANS.length?list.filter(t=>fOf(t)>=1000):list.filter(t=>wOf(t)>=8);
-  const srcs=known.length>=list.length*.4&&known.length>=n*4?[known,list]:[list];
-  if(EASY()&&star.length>=n*2)srcs.unshift(star);
-  /* d'abord les sons à la bonne place dans le classement Deezer de leur artiste (s'il y en a assez dans la playlist) */
-  {const [lo,hi]=(BAND[S.diff]||BAND.moyen).slice(0,2),band=list.filter(t=>{const r=rkOf(t);return r>=lo&&r<hi}),bk=band.filter(t=>wOf(t)>=4);
-   if(bk.length>=n*3)srcs.unshift(bk);else if(band.length>=n*3)srcs.unshift(band)}
-  let answers=[];
-  for(const src of srcs){
-    // 1 son par artiste, et des artistes qu'on n'a pas eus aux parties d'avant ; sinon on relâche petit à petit
-    for(const [f,c,a] of [[true,1,true],[true,1,false],[true,2,false]])if(answers.length<n)answers=pass(src,f,c,a);
-    if(answers.length>=n)break;
+  const all=byArt(list),[lo,hi]=(BAND[S.diff]||BAND.moyen).slice(0,2),inBand=t=>{const r=rkOf(t);return r>=lo&&r<hi};
+  let src=list;
+  /* playlists à thème : la difficulté choisit quels sons conviennent, s'il reste assez de sons et d'artistes. Playlist du joueur : tous ses artistes jouent. */
+  if(S.mode!=='link'){
+    const wOf=t=>(ARTIDX.get(norm(t.an))||{}).w||0,fOf=t=>(ARTIDX.get(norm(t.an))||{}).f??-1,known=list.filter(t=>wOf(t)>=4),star=FANS.length?list.filter(t=>fOf(t)>=1000):list.filter(t=>wOf(t)>=8),band=list.filter(inBand);
+    const srcs=[[band.filter(t=>wOf(t)>=4),n*3],[band,n*3],...(EASY()?[[star,n*2]]:[]),[known,Math.max(n*4,list.length*.4)]];
+    const s=srcs.find(([l,min])=>l.length>=min&&byArt(l).size>=Math.min(n*2,all.size));if(s)src=s[0];
+    if(adjOn()&&src!==list){const add=new Set(ADJ.aa.map(i=>ARTISTS[i].k)),has=new Set(src);src=list.filter(t=>has.has(t)||add.has(akey(t)))}
   }
-  if(answers.length<n)answers=pass(list,false,2,false);
-  if(answers.length<n)answers=pass(list,false,1e9,false);
-  answers=spread(answers);
+  const gs=[...byArt(src)].map(([k,l])=>({k,all:all.get(k),lv:[l.filter(inBand),l]}));
+  const answers=spread(fairPick(gs,n));
   return {pool:list,rounds:answers.map(ans=>roundOf(ans,list))};
+}
+/* un son qui ne passe pas est remplacé par un autre du même artiste (de notoriété proche), pour garder l'égalité ; sinon par un artiste au hasard */
+function altFor(r,ok){
+  (r.no=r.no||new Set()).add(r.ans);const used=new Set(S.rounds.map(x=>x.ans)),c=S.pool.filter(t=>!used.has(t)&&!r.no.has(t)&&(!ok||ok(t))),k=akey(r.ans),r0=rkOf(r.ans);
+  return shuffle(c.filter(t=>akey(t)===k)).sort((a,b)=>Math.abs(rkOf(a)-r0)-Math.abs(rkOf(b)-r0))[0]||fairMix(c)[0];
 }
 /* playlists « œuvres » (Films et séries, Dessins animés, Manga, Disney) : on devine le film / la série d'où vient le son,
    parmi 4 œuvres de la même playlist (jamais deux fois la même saga : « Toy Story » et « Toy Story 2 ») */
@@ -2169,26 +2167,25 @@ function roundOf(ans,pool){
 }
 /* 3 mauvaises réponses, jamais un titre qui ressemble à la bonne réponse.
    À partir de Moyen : d'autres titres du même artiste (il faut trouver le bon titre).
-   En Facile, ou si l'artiste n'a pas assez de titres : d'autres artistes, de notoriété proche. */
+   En Facile, ou si l'artiste n'a pas assez de titres : d'autres artistes de la sélection, tous avec la même chance. */
 function makeChoices(ans,pool){const ch=makeChoices0(ans,pool);for(const c of ch)GSH.add(c.b);return ch}
 /* ordre de préférence : pas encore montré pendant la partie et pas aux parties d'avant, puis pas montré pendant la partie, puis le reste */
 const fresh2=a=>{const x=[],y=[],z=[];for(const t of a)(GSH.has(t.b)?z:HDEC.has(t.id)?y:x).push(t);return [...x,...y,...z]};
 function makeChoices0(ans,pool){
   const pick=[],ok=t=>t.b!==ans.b&&!pick.some(p=>p.b===t.b);
   if(ans.pl){ // playlist à thème : à partir de Moyen, d'abord les titres du même artiste dans la playlist
-    const an=norm(ans.an),same=shuffle(pool.filter(t=>norm(t.an)===an)),other=shuffle(pool.filter(t=>norm(t.an)!==an));
+    const an=norm(ans.an),same=shuffle(pool.filter(t=>norm(t.an)===an)),other=fairMix(pool.filter(t=>norm(t.an)!==an));
     // Moyen et Difficile : on complète avec la discographie de l'artiste dans la grande base (4 titres du même artiste)
     const da=ARTIDX.get(an),dn=15,disc=da?[...freshFirst(shuffle(da.tracks.slice(0,dn))),...shuffle(da.tracks.slice(dn))]:[];
-    for(const t of S.diff!=='facile'?fresh2([...shuffle(same),...disc]).concat(fresh2(shuffle(other))):[...fresh2(shuffle(other)),...fresh2(shuffle(same))])if(pick.length<3&&ok(t))pick.push(t);
+    for(const t of S.diff!=='facile'?fresh2([...shuffle(same),...disc]).concat(fresh2(other)):[...fresh2(other),...fresh2(shuffle(same))])if(pick.length<3&&ok(t))pick.push(t);
     return shuffle([ans,...pick]);
   }
   /* même artiste : des titres de notoriété proche de la bonne réponse, jamais les mêmes d'une manche à l'autre */
   if(S.diff!=='facile'){const mine=ARTISTS[ans.ai].tracks,r0=ans.rk|0,near=mine.filter(t=>Math.abs((t.rk|0)-r0)<=Math.max(12,r0)),rest=mine.filter(t=>!near.includes(t));for(const t of [...fresh2(shuffle(near)),...fresh2(shuffle(rest))])if(pick.length<3&&ok(t)&&!GSH.has(t.b))pick.push(t);for(const t of fresh2(shuffle(mine)))if(pick.length<3&&ok(t))pick.push(t)}
-  const wmax=Math.max(...pool.slice(0,400).map(t=>ARTISTS[t.ai].w),1);
+  const ais=[...new Set(pool.map(t=>t.ai))]; /* mauvaises réponses : chaque artiste a aussi la même chance */
   for(let tries=0;pick.length<3&&tries<3000;tries++){
-    const t=pool[Math.random()*pool.length|0];
+    const T=ARTISTS[ais[Math.random()*ais.length|0]].tracks,t=T[Math.random()*T.length|0];
     if(tries<1500&&t.ai===ans.ai)continue;
-    if(tries<800&&Math.random()*wmax>ARTISTS[t.ai].w)continue;
     if(tries<1000&&HDEC.has(t.id))continue;
     if(tries<2000&&GSH.has(t.b))continue;
     if(ok(t))pick.push(t);
@@ -2616,7 +2613,7 @@ async function playClip(r){
     for(let n=0;n<8&&!r.yc;n++){
       const y=await yearOf(r.ans);if(S.rounds[S.i]!==r)return;
       if(y){setYear(r);break}
-      const used=new Set(S.rounds.map(x=>x.ans)),alt=shuffle(S.pool).find(t=>!used.has(t)&&t.yr!==0);if(!alt)break;
+      const alt=altFor(r,t=>t.yr!==0);if(!alt)break;
       r.ans=alt;$('#cover').src=alt.cover||'';
     }
     if(!r.yc)r.choices=makeChoices(r.ans,S.pool); /* année introuvable : cette manche, on devine le titre */
@@ -2645,7 +2642,7 @@ async function playClip(r){
 function swapTrack(r){
     S.phase='loading';S.fails++;
     if(S.fails>=3&&S.fails>=S.i+3){S.phase='dead';$('#status').innerHTML='Le son ne passe pas.<small>Vérifie ta connexion internet, puis appuie sur « Réessayer ».</small>';$('#playBtn').textContent='🔄 Réessayer';$('#playBtn').classList.remove('hide');netEach(()=>({t:'note',h:'Le son ne passe pas',m:'L\'écran de l\'hôte n\'arrive plus à jouer la musique. Attends qu\'il relance la partie.'}));return}
-    const used=new Set(S.rounds.map(x=>x.ans));const alt=shuffle(S.pool).find(t=>!used.has(t));
+    const alt=altFor(r);
     if(alt){delete r.wc;Object.assign(r,S.frise?{ans:alt,choices:makeChoices(alt,S.pool)}:roundOf(alt,S.pool));r.step=0;$('#cover').src=alt.cover||'';renderPads(r);S.pad=r.pads.map(p=>({p,choice:null,t:null}));$('#status').innerHTML='Ce son ne passe pas, on en prend un autre…';return playClip(r)}
     return playClip(r);
 }
@@ -3489,7 +3486,7 @@ $('#vAcc').addEventListener('click',async e=>{
   }
 });
 $('#vAcc').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('#accGo').click()}});
-window.BR_T={ftSetup,openLobby,RK_N,rkCnt,goalAfter,rankOf,rkNeed,stkPaint,wShow,goalPlay,GOALS,accOpen,ftLoad,ARTIDX,buildRounds,buildList,PLS,CATS,rkOf,histAdd,HIST,HART}; /* pour les tests automatiques */
+window.BR_T={S,ADJ,altFor,fairPick,ftSetup,openLobby,RK_N,rkCnt,goalAfter,rankOf,rkNeed,stkPaint,wShow,goalPlay,GOALS,accOpen,ftLoad,ARTIDX,buildRounds,buildList,PLS,CATS,rkOf,histAdd,HIST,HART}; /* pour les tests automatiques */
 ACC.on(()=>{accBtn();stkPaint();if(!$('#vAcc').classList.contains('hide')&&!AV.busy)renderAcc();if(document.body.dataset.view==='setup')renderGames()});
 accBtn();stkPaint();
 /* ---------- mode Feat : chacun à son tour cite un artiste qui a fait un feat avec l'artiste choisi ----------
